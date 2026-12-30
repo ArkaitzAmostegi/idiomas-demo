@@ -1,0 +1,442 @@
+/* ============================================================
+   JUEGO (camino, juegos, combo, final, perfil, ficha de palabra)
+   EL MISMO FICHERO EN LOS DOS CURSOS: los colores salen de las variables de cada estilo.css
+   (--tinta/--texto, --papel/--tarjeta, --acento/--rosa…), con valores de reserva.
+   ============================================================ */
+:root {
+  --jg-texto: var(--tinta, var(--texto, #1f2328));
+  --jg-papel: var(--papel, var(--tarjeta, #fff));
+  --jg-suave: var(--suave, #6b7280);
+  --jg-borde: var(--borde, var(--rosa-borde, #e3ded3));
+  --jg-acento: var(--acento, var(--rosa-fuerte, #d9480f));
+  --jg-bien: #20c997; --jg-bien-claro: #e6fcf5; --jg-bien-osc: #0ca678;
+  --jg-mal: #fa5252;  --jg-mal-claro: #fff0f0;
+  --jg-naranja: #fab005; --jg-rojo: #f03e3e;
+  --jg-azul: #1c7ed6;
+}
+
+/* ---------- perfil ---------- */
+.jg-perfil { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; padding: 0 6px; }
+.jg-avatar { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--jg-acento), #9775fa); color: #fff; font-weight: 800; font-size: 22px;
+  box-shadow: 0 3px 8px rgba(0,0,0,.15); }
+.jg-avatar.dibujo { width: 58px; height: 58px; font-size: 34px; background: var(--jg-papel); border: 3px solid var(--rosa-claro, var(--jg-borde)); }
+.jg-nombre { font-size: 13px; font-weight: 700; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jg-bienvenida { text-align: center; padding: 48px 8px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.jg-input { font: inherit; font-size: 22px; text-align: center; padding: 12px 16px; border-radius: 16px; width: min(320px, 100%);
+  border: 2px solid var(--jg-borde); background: var(--jg-papel); color: var(--jg-texto); }
+.cab-der { display: flex; align-items: center; gap: 10px; }
+.jg-ficha-in.grande .jg-hz { font-size: 34px; }
+.jg-ficha-in.grande small { font-size: 16px; }
+.jg-grande .jg-ficha-in.grande .jg-hz, .jg-tarjeta .jg-ficha-in.grande .jg-hz { font-size: 56px; }
+.veredicto .jg-v-oir { margin-left: auto; }
+.jg-mascota { font-size: 56px; line-height: 1; }
+.jg-mascota.grande { font-size: 84px; }
+
+/* ---------- el camino ---------- */
+.jg-tema { margin: 22px 0 8px; }
+.jg-banner { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 18px;
+  background: color-mix(in srgb, var(--c) 16%, var(--jg-papel)); color: var(--c); font-weight: 800; font-size: 19px; }
+.jg-banner.parada { --c: #22b8cf; margin-top: 14px; }
+.jg-num { background: color-mix(in srgb, var(--c) 22%, var(--jg-papel)); border-radius: 10px; padding: 2px 12px; font-size: 16px; }
+.jg-camino { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 22px 0 6px; }
+.jg-fila { display: flex; flex-direction: column; align-items: center; position: relative; }
+.jg-nodo { width: 76px; height: 70px; border-radius: 50%; border: 0; font-size: 30px; color: #fff;
+  background: var(--c); box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 70%, #000); transition: transform .1s; position: relative; }
+.jg-nodo:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--c) 70%, #000); }
+.jg-nodo.t-parada { --c: #22b8cf; }
+.jg-nodo.cerrado { background: #ced4da; box-shadow: 0 6px 0 #adb5bd; filter: grayscale(1); opacity: .8; }
+.jg-nodo.actual { outline: 5px solid color-mix(in srgb, var(--c) 28%, transparent); outline-offset: 18px; animation: jg-latido 1.6s infinite; }
+/* 21-dic: el anillo, un trozo por juego del sitio (lo monta caminoHtml en --anillo) */
+.jg-nodo[style*="--anillo"]::after { content: ''; position: absolute; top: -14px; right: -14px; bottom: -14px; left: -14px; border-radius: 50%;
+  background: var(--anillo); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); }@keyframes jg-latido { 50% { outline-offset: 22px; } }
+.jg-estrellas { color: #fab005; font-size: 14px; margin-top: 4px; letter-spacing: 1px; }
+/* cuántos juegos tiene el nodo: un punto por juego, relleno si ya está hecho (9-dic) */
+.jg-puntos { display: flex; gap: 7px; margin-top: 14px; }
+.jg-puntos i { width: 15px; height: 15px; border-radius: 50%; background: var(--jg-papel);
+  border: 3px solid var(--c); box-sizing: border-box; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.jg-puntos i.hecho { background: var(--c); }
+.jg-fila:has(.jg-nodo.cerrado) .jg-puntos i { border-color: #adb5bd; }
+
+.jg-pop { background: var(--c); color: #fff; border-radius: 20px; padding: 16px 18px; width: min(420px, 100%);
+  margin: 4px auto 8px; box-shadow: 0 10px 24px rgba(0,0,0,.18); position: relative; z-index: 2; }
+.jg-pop h3 { margin: 4px 0 6px; font-size: 21px; }
+.jg-pop-tipo, .jg-pop-juego { margin: 0; opacity: .9; }
+.jg-pop-ok { width: 100%; margin-top: 12px; border: 0; border-radius: 16px; padding: 12px; background: #fff; color: var(--c);
+  font-weight: 800; font-size: 18px; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+
+/* ---------- barra de arriba: progreso, racha y combo ---------- */
+.jg-barra { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.jg-barra .salir { background: none; border: 0; font-size: 22px; color: var(--jg-suave); padding: 4px 6px; }
+.jg-barra-dentro { flex: 1; position: relative; padding-top: 18px; }
+.jg-error-ant { color: var(--jg-mal); font-weight: 800; margin: -6px 0 6px; letter-spacing: .5px; }
+
+/* ---------- ejercicios ---------- */
+.jg-ej { min-height: 50vh; }
+.jg-consigna { font-size: 22px; font-weight: 800; margin: 6px 0 12px; }
+.jg-consigna small { font-weight: 400; color: var(--jg-suave); }
+.jg-enunciado { font-size: 19px; margin: 10px 0 16px; }
+.jg-enunciado.grande { font-size: 26px; font-weight: 700; }
+.jg-audio { display: flex; gap: 10px; margin: 6px 0 12px; }
+.jg-altavoz { width: 64px; height: 56px; border-radius: 16px; border: 0; background: var(--jg-bien); color: #fff; font-size: 26px;
+  box-shadow: 0 4px 0 var(--jg-bien-osc); }
+.jg-lento { width: 52px; height: 56px; border-radius: 16px; border: 2px solid var(--jg-borde); background: var(--jg-papel); font-size: 22px; }
+.jg-v-oir { border: 0; background: none; font-size: 22px; padding: 2px 6px; }
+
+/* frase con palabras tocables */
+.jg-frase { display: inline-flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 6px; }
+.jg-tw { display: inline-flex; flex-direction: column; align-items: center; cursor: pointer; border-bottom: 2px solid transparent; line-height: 1.15; }
+.jg-tw.nueva { border-bottom: 2px dotted var(--jg-acento); }
+.jg-tw.quieta { cursor: default; }
+.jg-tw:hover:not(.quieta) { border-bottom-color: var(--jg-borde); }
+.jg-punt { color: var(--jg-suave); align-self: flex-end; }
+.jg-py { font-size: 14px; color: var(--jg-suave); }
+.jg-linea { font-size: 26px; min-height: 76px; padding: 10px 0 14px; margin-bottom: 14px; }
+.jg-linea.bien .jg-tw { color: var(--jg-bien-osc); } .jg-linea.mal { opacity: .9; }
+.jg-hueco { display: inline-flex; min-width: 56px; min-height: 54px; border: 0; border-bottom: 3px solid var(--jg-bien);
+  background: none; padding: 0 4px; align-items: flex-end; justify-content: center; }
+.jg-hueco.lleno { border-bottom-color: var(--jg-bien); }
+.jg-hueco.lleno .jg-ficha-in { background: var(--jg-papel); border: 2px solid var(--jg-borde); border-radius: 12px; padding: 4px 10px; }
+
+/* fichas */
+.jg-banco { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0 18px; }
+.jg-ficha { border: 2px solid var(--jg-borde); background: var(--jg-papel); border-radius: 14px; padding: 6px 12px; min-width: 52px;
+  box-shadow: 0 3px 0 var(--jg-borde); font-size: 22px; }
+.jg-ficha.usada { background: color-mix(in srgb, var(--jg-suave) 20%, transparent); border-color: transparent; box-shadow: none; color: transparent; }
+.jg-ficha.usada * { visibility: hidden; }
+.jg-ficha-in { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.jg-ficha-in small { font-size: 14px; color: var(--jg-suave); }
+
+/* opciones */
+.jg-ops { display: flex; flex-direction: column; gap: 12px; margin: 14px 0; }
+.jg-ops.rejilla { display: grid; grid-template-columns: 1fr 1fr; }
+.jg-op { text-align: left; border: 2px solid var(--jg-borde); background: var(--jg-papel); border-radius: 18px; padding: 14px 18px;
+  font-size: 19px; box-shadow: 0 3px 0 var(--jg-borde); color: var(--jg-texto); }
+.jg-op-palabra { text-align: center; padding: 22px 10px; font-size: 26px; }
+.jg-op-frase { font-size: 22px; }
+.jg-op.elegida { border-color: var(--jg-azul); color: var(--jg-azul); box-shadow: 0 3px 0 var(--jg-azul); }
+.jg-op.correcta, .jg-par.correcta { border-color: var(--jg-bien); background: color-mix(in srgb, var(--jg-bien) 16%, var(--jg-papel)); color: var(--jg-bien-osc); }
+.jg-op.incorrecta, .jg-par.incorrecta { border-color: var(--jg-mal); background: color-mix(in srgb, var(--jg-mal) 14%, var(--jg-papel)); color: var(--jg-mal); }
+.jg-comprobar { display: flex; justify-content: center; margin: 18px 0; }
+.jg-comprobar .primario, .jg-veredicto .primario { min-width: 220px; }
+/* el botón grande (en estilo.css solo existe dentro de .pie) */
+.jg-comprobar .primario, .jg-veredicto .primario, .jg-bienvenida .primario, .jg-hoja .primario, .jg-capa-combo .primario {
+  background: var(--jg-acento); color: #fff; border: 0; font-weight: 800; padding: 14px 28px; letter-spacing: .5px;
+  border-radius: 14px; box-shadow: 0 4px 0 rgba(0,0,0,.2); font-size: 17px; cursor: pointer; }
+.jg-comprobar .primario { background: var(--jg-bien); }
+.jg-veredicto.bien .primario { background: var(--jg-bien); }
+
+/* parejas */
+.jg-parejas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.jg-parejas .col { display: flex; flex-direction: column; gap: 12px; }
+.jg-par { border: 2px solid var(--jg-borde); background: var(--jg-papel); border-radius: 16px; min-height: 72px; font-size: 19px;
+  box-shadow: 0 3px 0 var(--jg-borde); color: var(--jg-texto); padding: 8px; }
+.jg-par.elegida { border-color: var(--jg-azul); }
+/* las dos columnas con la misma altura por fila: así cada pareja queda justo enfrente */
+.jg-parejas .jg-par { height: 96px; display: flex; align-items: center; justify-content: center; }
+.jg-par:disabled { opacity: 1; }
+/* 21-dic: más parejas (6 → 12). Con 6, más bajitas; con 8 o más, cada lado en DOS columnas */
+.jg-parejas.p6 .jg-par { height: 76px; }
+.jg-parejas.p6 .jg-hz { font-size: 26px; }
+.jg-parejas.ancho { gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.jg-parejas.ancho .col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.jg-parejas.ancho .jg-hz { font-size: 19px; }
+.jg-parejas.ancho .jg-par { height: 66px; min-height: 0; font-size: 16px; padding: 4px 6px; border-radius: 14px; line-height: 1.15; }
+.jg-parejas.ancho .jg-par-dib { font-size: 20px; }
+@media (max-width: 480px) {
+  .jg-parejas.ancho { gap: 8px; }
+  .jg-parejas.ancho .col { gap: 5px; }
+  .jg-parejas.ancho .jg-par { padding: 3px 2px; font-size: 13px; }
+  .jg-parejas.ancho .jg-hz { font-size: 13px; }
+}
+
+/* diálogo */
+.jg-chat { display: flex; flex-direction: column; gap: 14px; margin: 8px 0 18px; }
+.jg-burbuja { display: flex; align-items: center; gap: 10px; }
+.jg-burbuja.der { justify-content: flex-end; }
+.jg-cara { font-size: 34px; }
+.jg-b-txt { background: var(--jg-papel); border: 2px solid var(--jg-borde); border-radius: 18px; padding: 10px 14px; font-size: 22px;
+  display: flex; align-items: center; gap: 6px; }
+.jg-b-vacia { color: var(--jg-suave); min-width: 140px; justify-content: center; }
+.jg-onda { border: 0; background: var(--jg-bien); color: #fff; border-radius: 14px; padding: 8px 14px; font-size: 18px; }
+.jg-onda span { letter-spacing: 1px; }
+
+/* veredicto (abajo) */
+/* El resultado sale EN MEDIO de la pantalla, encima del velo gris (8-dic) */
+.jg-veredicto {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(520px, calc(100% - 32px)); box-sizing: border-box; margin: 0;
+  padding: 22px 22px 20px; border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+  animation: jg-veredicto .22s cubic-bezier(.2, .9, .3, 1.2);
+}
+@keyframes jg-veredicto { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+.jg-veredicto.bien { background: color-mix(in srgb, var(--jg-bien) 16%, var(--jg-papel)); color: var(--jg-bien-osc); }
+.jg-veredicto.mal { background: color-mix(in srgb, var(--jg-mal) 14%, var(--jg-papel)); color: var(--jg-mal); }
+.jg-v-cab { display: flex; justify-content: space-between; align-items: center; font-size: 24px; }
+.jg-v-frase { font-size: 24px; color: var(--jg-texto); margin: 10px 0 2px; }
+.jg-veredicto .jg-trad { color: var(--jg-texto); opacity: .8; margin-bottom: 14px; }
+.jg-veredicto.mal .primario { background: var(--jg-mal); border-color: var(--jg-mal); }
+.jg-veredicto .primario { width: 100%; }
+
+/* fichas de aprender y gramática */
+.jg-tarjeta { text-align: center; padding: 26px 12px; border-radius: 22px; background: var(--jg-papel); border: 2px solid var(--jg-borde); }
+.jg-grande { font-size: 44px; line-height: 1.2; }
+.jg-grande small { display: block; font-size: 20px; color: var(--jg-suave); }
+.jg-tarjeta .jg-audio { justify-content: center; margin-top: 16px; }
+.jg-trad { font-size: 19px; }
+.jg-gram { padding: 4px 2px; }
+.jg-gram-txt { background: var(--jg-papel); border: 2px solid var(--jg-borde); border-radius: 18px; padding: 14px 16px; font-size: 18px; line-height: 1.6; }
+.jg-ejemplos { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 22px; }
+.jg-ej-frase .jg-trad { font-size: 16px; color: var(--jg-suave); }
+
+/* ficha de una palabra tocada (sube desde abajo) */
+.jg-hoja-capa { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.35); z-index: 50; display: flex; align-items: flex-end; justify-content: center;
+  box-sizing: border-box; padding: 16px 12px 40px; }   /* 24-dic («está pegado abajo»): el cartel no toca el borde */
+.jg-hoja { background: var(--jg-papel); color: var(--jg-texto); width: min(640px, 100%); border-radius: 22px; padding: 20px 20px 28px; box-sizing: border-box;
+  max-height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 12px; animation: jg-sube .2s ease-out; }
+.jg-hoja > * { flex-shrink: 0; }   /* si no cabe, se desliza: que no se aplasten las piezas */
+.jg-hoja .primario { align-self: stretch; margin-top: 8px; }
+@media (max-width: 520px) { .jg-hoja-capa { padding: 14px 8px 28px; } .jg-hoja { padding: 18px 12px 22px; } }   /* 28: libra la etiqueta © */
+/* la barra para bajar, fina y rosa: la gris de siempre se comía las esquinas redondas */
+.jg-hoja::-webkit-scrollbar, .ex-cuerpo::-webkit-scrollbar, .jg-hoja .jg-gram-txt::-webkit-scrollbar { width: 12px; }
+.jg-hoja::-webkit-scrollbar-track { background: transparent; margin: 26px 0; }
+.ex-cuerpo::-webkit-scrollbar-track, .jg-hoja .jg-gram-txt::-webkit-scrollbar-track { background: transparent; margin: 10px 0; }
+.jg-hoja::-webkit-scrollbar-thumb, .ex-cuerpo::-webkit-scrollbar-thumb, .jg-hoja .jg-gram-txt::-webkit-scrollbar-thumb { background: #f0b6cf; background-clip: padding-box; border: 3px solid transparent; border-radius: 99px; }
+.jg-hoja-cab { display: flex; justify-content: space-between; align-items: center; }
+@keyframes jg-sube { from { transform: translateY(40px); opacity: 0; } }
+
+/* combo de 10 */
+.jg-capa-combo { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; background: linear-gradient(160deg, #fff3bf, #ffd8a8); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; color: #e8590c; }
+.jg-confeti { font-size: 54px; animation: jg-salta .8s ease-in-out infinite alternate; }
+@keyframes jg-salta { to { transform: translateY(-12px) scale(1.08); } }
+
+/* final */
+.jg-final { text-align: center; padding: 24px 6px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.jg-final h2 { color: var(--jg-bien-osc); font-size: 30px; margin: 6px 0 0; }
+.jg-xp { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: min(420px, 100%); padding: 14px 20px;
+  border: 3px solid var(--jg-bien); border-radius: 18px; color: var(--jg-bien-osc); font-size: 20px; }
+.jg-xp b { font-size: 26px; }
+.jg-cajas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(420px, 100%); margin-top: 6px; }
+.jg-caja { border-radius: 18px; overflow: hidden; border: 3px solid; display: flex; flex-direction: column; }
+.jg-caja span { color: #fff; padding: 6px; font-weight: 700; }
+.jg-caja b { padding: 12px; font-size: 22px; background: var(--jg-papel); }
+.jg-caja.azul { border-color: var(--jg-azul); } .jg-caja.azul span { background: var(--jg-azul); } .jg-caja.azul b { color: var(--jg-azul); }
+.jg-caja.naranja { border-color: #f76707; } .jg-caja.naranja span { background: #f76707; } .jg-caja.naranja b { color: #f76707; }
+.jg-pista { color: var(--jg-suave); }
+
+/* modo ?prueba del castellano: el español del curso, en pequeño, debajo del chino */
+.prueba { display: none; } html:not(.con-prueba) .prueba { display: none !important; }   /* 24-dic: se colaba en ⏱️, en 🔥 y en la leyenda */
+.con-prueba .prueba { display: block; font-size: 13px; color: #868e96; font-style: italic; font-weight: 400; }
+.con-prueba .prueba.en-linea { display: inline; margin-left: .35em; }
+.con-prueba .primario .prueba, .con-prueba .micro .prueba { color: rgba(255,255,255,.92); }   /* en gris no se leia sobre el rosa ni el morado */
+.jg-pop .prueba, .jg-pop .es-titulo { color: rgba(255,255,255,.85); }
+
+/* copyright fijo en la esquina de abajo a la derecha, encima de todo y sin estorbar los clics */
+.copyright { position: fixed; right: 8px; bottom: 4px; z-index: 9999; pointer-events: none;
+  font-size: 11px; color: #5c636a; background: rgba(255,255,255,.75); padding: 1px 6px; border-radius: 6px; }
+
+/* 🔊 en cada opción de «elige la palabra»: avisa de que al tocarla suena (8-dic) */
+.jg-op-palabra { position: relative; }
+.jg-op-oir { position: absolute; top: 8px; right: 10px; font-size: 20px; opacity: .75; pointer-events: none; }
+/* ---------- 📖 guía (páginas de explicación, sin ejercicios) ---------- */
+.jg-guia { padding-bottom: 24px; }
+.jg-guia-tit { font-size: 24px; margin: 8px 0 12px; }
+.jg-guia p { font-size: 17px; line-height: 1.7; }
+.jg-son-fila { display: flex; gap: 8px; align-items: stretch; margin: 10px 0; }
+.jg-son-todo { width: 46px; flex: none; border-radius: 14px; border: 2px solid var(--jg-bien); background: var(--jg-bien-claro);
+  color: var(--jg-bien-osc); font-size: 18px; box-shadow: 0 4px 0 var(--jg-bien); }
+.jg-son { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 12px 4px 8px; border-radius: 16px; border: 2px solid var(--jg-borde); background: var(--jg-papel);
+  box-shadow: 0 4px 0 var(--jg-borde); font-size: 24px; font-weight: 700; color: var(--jg-texto); }
+.jg-son::after { content: '🔊'; position: absolute; top: 3px; right: 6px; font-size: 11px; opacity: .55; }
+.jg-son small { font-size: 13px; font-weight: 400; color: var(--jg-suave); white-space: nowrap; }
+.jg-son:active, .jg-son-todo:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--jg-borde); }
+.jg-son-palabras { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 10px 0 14px; }
+.jg-caso { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; margin: 10px 0;
+  border-radius: 16px; border: 2px solid var(--jg-borde); background: var(--jg-papel); }
+.jg-caso-letra { font-size: 24px; text-align: center; color: var(--jg-acento); }
+.jg-caso-txt { font-size: 15px; line-height: 1.6; }
+.jg-caso .jg-son { min-width: 96px; font-size: 20px; }
+.jg-ojo { background: color-mix(in srgb, var(--jg-naranja) 14%, var(--jg-papel)); border-radius: 14px; padding: 10px 14px; }
+/* velo gris detrás del resultado: el ejercicio queda apagado y el resultado, encima (8-dic) */
+.jg-velo { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 19; background: rgba(30, 20, 28, .5); animation: jg-velo .2s ease-out; }
+@keyframes jg-velo { from { opacity: 0; } to { opacity: 1; } }
+.jg-veredicto { z-index: 20; }
+
+/* ---------- ✍️ escribir con el teclado pequeño (9-dic) ---------- */
+.jg-hueco-tecla { min-width: 96px; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; }
+.jg-tecleo { font-size: 22px; color: var(--jg-azul); min-height: 28px; letter-spacing: .5px; }
+.jg-teclado { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 6px auto 0; max-width: 440px; }
+.jg-tecla { width: 52px; height: 52px; border-radius: 12px; border: 2px solid var(--jg-borde); background: var(--jg-papel);
+  color: var(--jg-texto); font-size: 23px; box-shadow: 0 3px 0 var(--jg-borde); }
+.jg-tecla.espacio { width: auto; padding: 0 16px; font-size: 18px; }
+.jg-tecla.borrar { width: 72px; background: color-mix(in srgb, var(--jg-suave) 15%, var(--jg-papel)); }
+.jg-tecla:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--jg-borde); }
+
+/* ---------- 🎬 conversación (9-dic) ---------- */
+.jg-nodo.t-conversacion { --c: #7048e8; }
+.jg-cv-intro { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.jg-cv-intro h2 { margin: 4px 0 0; font-size: 26px; }
+.jg-cv-escena { font-size: 58px; line-height: 1; padding: 14px 26px; border-radius: 22px; align-self: center;
+  background: linear-gradient(160deg, #fff3bf, #ffd8a8); box-shadow: 0 8px 20px rgba(0,0,0,.12); }
+.jg-cv-escena.grande { font-size: 92px; padding: 26px 40px; transform: rotate(-3deg); }
+.jg-cv-objetivo { background: var(--jg-papel); border-radius: 18px; padding: 14px 18px; box-shadow: 0 4px 14px rgba(0,0,0,.08);
+  width: 100%; box-sizing: border-box; }
+.jg-cv-objetivo p { margin: 6px 0 0; font-weight: 700; font-size: 18px; }
+.jg-cv { display: flex; flex-direction: column; gap: 14px; }
+.jg-cv-narra { background: var(--jg-papel); border-radius: 18px; padding: 18px 20px; font-size: 19px; line-height: 1.6; text-align: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.jg-cv-b { background: var(--jg-papel); border-radius: 20px; padding: 10px 16px 14px; box-shadow: 0 4px 14px rgba(0,0,0,.08);
+  max-width: 92%; align-self: flex-start; animation: jg-sube .2s ease-out; }
+.jg-cv-b.yo { align-self: flex-end; background: color-mix(in srgb, var(--jg-bien) 18%, var(--jg-papel)); }
+.jg-cv-quien { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.jg-cv-quien b { background: #9775fa; color: #fff; border-radius: 10px; padding: 2px 10px; font-size: 15px; }
+.jg-cv-b.yo .jg-cv-quien b { background: var(--jg-bien-osc); }
+.jg-cv-cara { font-size: 30px; }
+.jg-cv-trad { border: 0; background: none; font-size: 20px; margin-left: auto; padding: 2px 4px; }
+.jg-cv-frase { font-size: 24px; }
+.jg-cv-t { margin-top: 6px; color: var(--jg-suave); }
+.jg-cv .jg-ops { margin: 4px 0 0; }
+.jg-cv-linea { display: flex; flex-wrap: wrap; gap: 8px; min-height: 64px; border-bottom: 2px solid var(--jg-bien); margin: 0; }
+.jg-cv-linea.mal { border-bottom-color: var(--jg-mal); }
+.jg-cv-pista { align-self: flex-start; width: 52px; height: 52px; border-radius: 16px; border: 0; font-size: 24px;
+  background: var(--jg-bien-claro); }
+.jg-cv-pista-txt { background: var(--jg-papel); border-radius: 14px; padding: 8px 14px; color: var(--jg-suave); }
+/* 5 «Traduce con dibujos» (9-dic): cuatro emojis grandes */
+.jg-op-emoji { display: flex; align-items: center; justify-content: center; min-height: 96px; }
+.jg-op-emoji .jg-emoji { font-size: 54px; line-height: 1; }
+
+/* 21 «Escribe la traducción»: ⌨️ junto a COMPROBAR y la frase escrita entera (10-dic) */
+.jg-comprobar { gap: 12px; align-items: center; }
+.jg-tecla-modo { width: 58px; height: 52px; border-radius: 14px; border: 0; background: var(--jg-papel);
+  box-shadow: 0 3px 0 var(--jg-borde); font-size: 24px; cursor: pointer; }
+.jg-frase-tx { width: 100%; box-sizing: border-box; font: inherit; font-size: 20px; padding: 12px 14px; border-radius: 14px;
+  border: 2px solid var(--jg-borde); background: var(--jg-papel); color: var(--jg-texto); resize: none; }
+.jg-frase-tx:focus { outline: none; border-color: var(--jg-azul); }
+
+/* 20 «Lee y elige la traducción» */
+.jg-lee { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 22px; }
+
+/* 19 «Escena de audio»: el sitio del tema y la persona que habla */
+.jg-escena { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 170px;
+  border-radius: 20px; background: linear-gradient(160deg, var(--jg-papel), rgba(0,0,0,.04)); margin: 6px 0 16px; }
+.jg-escena-lugar { font-size: 86px; opacity: .55; }
+.jg-escena-quien { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.jg-escena-cara { font-size: 64px; line-height: 1; }
+.jg-escena.chica { min-height: 96px; }
+.jg-escena.chica .jg-escena-lugar { font-size: 48px; }
+.jg-escena.chica .jg-escena-cara { font-size: 38px; }
+
+/* 22 «Historia y examen»: la historia plegada encima de cada pregunta */
+.jg-hi-ver { margin: 6px 0 14px; border-radius: 14px; background: var(--jg-papel); padding: 8px 12px; }
+.jg-hi-ver summary { cursor: pointer; font-weight: 700; }
+.jg-hi-ver .jg-cv-b { margin-top: 8px; }
+
+/* D «Resumen final»: lo repasado, con su % y su ⭐ */
+.jg-resumen { text-align: center; padding: 8px 4px 90px; }
+.jg-res-ok { width: 96px; height: 96px; margin: 8px auto 10px; border-radius: 50%; background: var(--jg-bien); color: #fff;
+  font-size: 56px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.jg-resumen h2 { color: var(--jg-bien); margin: 4px 0; }
+.jg-res-carta { position: relative; display: flex; align-items: center; gap: 10px; text-align: left; margin: 12px 0;
+  padding: 16px 14px; border-radius: 18px; background: var(--jg-papel); box-shadow: 0 3px 0 var(--jg-borde); }
+.jg-res-pal { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.jg-res-pal small { opacity: .7; }
+.jg-res-carta.gram .jg-res-pal { flex-direction: row; gap: 8px; font-size: 16px; }
+.jg-res-pct { position: absolute; top: 0; right: 0; padding: 3px 10px; border-radius: 0 18px 0 12px; font-size: 13px;
+  font-weight: 800; color: var(--jg-bien); background: rgba(0,0,0,.05); }
+.jg-res-oir, .jg-res-fav { border: 0; background: none; font-size: 24px; cursor: pointer; color: var(--jg-texto); }
+.jg-res-fav.si { color: #f59f00; }
+.jg-res-pal .jg-ficha-in { align-self: flex-start; text-align: left; font-size: 26px; }
+
+/* 10-dic: el gatito dibujado, más grande («un poco más grande para que se vea mejor») */
+.jg-avatar.dibujo:has(.gatito) { width: 74px; height: 74px; font-size: 58px; overflow: hidden; }
+.jg-mascota .gatito { font-size: 96px; }
+.jg-mascota.grande .gatito { font-size: 140px; }
+.jg-cv-cara .gatito { font-size: 40px; }
+
+/* 10-dic: los números de la pantalla final suben de 0 y dan un saltito al llegar */
+.jg-cuenta { display: inline-block; font-variant-numeric: tabular-nums; }
+.jg-cuenta.llego { animation: jg-llego .35s ease-out; }
+@keyframes jg-llego { 0% { transform: scale(1); } 45% { transform: scale(1.25); } 100% { transform: scale(1); } }
+/* el número de las cajas no es su título: sin fondo de color ni relleno */
+.jg-caja b .jg-cuenta { background: none; color: inherit; padding: 0; font-weight: inherit; }
+
+/* ---------- 💡 EXPLICA (19-dic): el botón de gramática de la frase y su hoja (explica.js) ---------- */
+/* 24-dic («el de la bombilla está pegado abajo»): el mismo aire arriba que abajo. En ventanas bajitas, un poco
+   menos, y lo que se le da se le quita al hueco de debajo de «检查»: así no hay que bajar la página más que antes */
+.ex-fila { text-align: center; margin: 16px 0 22px; }
+.ex-fila + .jg-linea { margin-top: -6px; }   /* la línea de los huecos ya trae su propio aire */
+@media (max-height: 860px) { .ex-fila { margin: 12px 0 18px; } .jg-ej .jg-comprobar { margin: 14px 0 4px; } }
+.jg-ej .tarjeta + .centrado { margin-top: 14px; } .jg-ej .resultado + .centrado { margin-top: 16px; }   /* al hablar sobraba aquí */
+.ex-boton { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px; border: 2px solid #f3c56b;
+  background: #fff8e6; color: #8a5a00; font-weight: 800; font-size: 16px; cursor: pointer; box-shadow: 0 3px 0 #f0d9a6; font-family: inherit; }
+.ex-boton small { font-weight: 600; opacity: .75; }
+.ex-boton:active { transform: translateY(2px); box-shadow: 0 1px 0 #f0d9a6; }
+.ex-boton.ex-nuevo { animation: ex-brillo 1.6s ease-in-out infinite; }
+@keyframes ex-brillo { 50% { box-shadow: 0 3px 0 #f0d9a6, 0 0 0 8px rgba(243,197,107,.35); } }
+.ex-new { background: #ff7aa2; color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; font-weight: 800; }
+.jg-hoja.ex-hoja { width: min(680px, 100%); text-align: left; gap: 4px; overflow: hidden; }
+/* 24-dic: el título y «我明白了» están siempre a la vista; solo se desliza lo de en medio (antes el botón salía cortado
+   abajo). La barra va en el margen (los -12px), para que las tarjetas queden igual de anchas que el botón */
+.jg-hoja.ex-hoja > .ex-cuerpo { flex: 0 1 auto; min-height: 0; overflow-y: scroll; margin-right: -12px; padding-bottom: 12px;
+  -webkit-mask-image: linear-gradient(transparent, #000 6px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(transparent, #000 6px, #000 calc(100% - 14px), transparent); }
+.ex-cuerpo > .ex-sec + .ex-sec { margin-top: 16px; }
+@supports (-webkit-touch-callout: none) { .jg-hoja.ex-hoja > .ex-cuerpo { margin-right: 0; } }   /* iPad: su barra no ocupa sitio */
+@media (max-width: 520px) { .jg-hoja.ex-hoja > .ex-cuerpo { margin-right: 0; overflow-y: auto; } }
+.ex-tit { font-size: 22px; font-weight: 800; margin: 0 0 4px; }
+.ex-sec { border-radius: 16px; background: #fffaf0; border: 1px solid #f6e3bd; padding: 10px 14px; margin: 6px 0; }
+.ex-que { font-size: 19px; font-weight: 800; }
+.ex-tag { font-size: 12px; font-weight: 700; background: #efe3ff; color: #6b3fa0; border-radius: 999px; padding: 2px 8px; margin-left: 4px; vertical-align: middle; }
+.ex-txt { font-size: 15px; margin: 4px 0 6px; line-height: 1.55; }
+.ex-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ex-hoja .primario { margin-top: 4px; }
+.ex-vs > div { border-radius: 12px; padding: 6px 10px; font-size: 14.5px; line-height: 1.6; }
+.ex-zh { background: #fff1dc; }
+.ex-es { background: #e7f6ec; }
+.ex-t { display: block; font-size: 12px; opacity: .65; }
+.ex-vs .ok { color: #2e9b5f; font-weight: 800; }
+.ex-vs .no { color: #d0455b; font-weight: 800; }
+.ex-vs s { opacity: .7; }
+/* 24-dic: la regla en una tabla (este / ese, el presente) */
+.ex-nc { white-space: nowrap; }
+.ex-tabla { border-collapse: collapse; margin: 8px 0 4px; font-size: 16px; }
+.ex-tabla th, .ex-tabla td { border: 1px solid #f0dcb4; padding: 4px 12px; text-align: left; font-weight: 400; vertical-align: middle; }
+.ex-tabla th { background: #fff1dc; font-size: 14px; }
+.ex-tabla td { background: #fff; }
+.ex-tabla td b { color: #d0455b; }
+@media (max-width: 520px) { .ex-tabla { font-size: 14px; } .ex-tabla th, .ex-tabla td { padding: 4px; } .ex-tabla th { font-size: 12px; } }
+@media (max-width: 370px) { .ex-tabla { font-size: 12.5px; } .ex-tabla th, .ex-tabla td { padding: 3px 2px; } .ex-tabla th { font-size: 11px; } }
+.con-prueba .ex-hoja small.prueba { display: block; }
+@media (max-width: 520px) { .ex-vs { grid-template-columns: 1fr; } }
+
+/* 19-dic: el 🔊 que se añade donde la pantalla no tenía (oirSiempre) y la pista del diálogo */
+.jg-ex-oir { align-self: center; margin-left: 4px; }
+.jg-b-pista { display: block; font-size: .8em; opacity: .75; margin-bottom: 2px; }
+/* 19-dic: en la guía, antes de la página que explica la sílaba fuerte, ni negrita ni corchete */
+.sin-tonica .tonica { font-weight: inherit; }
+.sin-tonica .tonica::after { display: none; }
+/* 19-dic: el fallo: lo que puso (tachado, en rojo) y la buena */
+.jg-v-et { font-size: 13px; opacity: .7; margin-top: 8px; }
+.jg-v-mia { color: #d64545; text-decoration: line-through; text-decoration-thickness: 2px; opacity: .85; }
+.jg-v-et + .jg-v-frase { margin-top: 2px; }
+/* 📖 19-dic: la explicación larga de cada tarjeta de gramática */
+.ex-mas-btn { display: block; width: 100%; margin-top: 12px; padding: 8px 12px; border-radius: 12px; border: 1.5px dashed #e0b96a;
+  background: #fff6e2; color: #8a5a00; font-weight: 800; font-size: 15px; cursor: pointer; }
+.ex-mas-btn.abierto { border-style: solid; background: #ffefc9; }
+.con-prueba .ex-mas-btn small.prueba { display: inline; margin-left: 6px; font-weight: 400; }
+.ex-mas { margin-top: 8px; display: grid; gap: 8px; }
+.ex-mas[hidden] { display: none; }
+.ex-m-parte { background: #fff; border-radius: 12px; padding: 8px 12px; border: 1px solid #f3e6cc; font-size: 14.5px; line-height: 1.6; }
+.ex-m-t { font-weight: 800; font-size: 14px; color: #6b3fa0; margin-bottom: 2px; }
+.ex-m-parte p { margin: 0; }
+.ex-m-parte ul { margin: 0; padding-left: 18px; }
+.ex-m-parte li + li { margin-top: 3px; }
+.ex-m-mal .ok { color: #2e9b5f; font-weight: 800; }
+.ex-m-mal .no { color: #d0455b; font-weight: 800; }
+.ex-m-mal s { opacity: .7; }
+.ex-m-ej li small { display: block; opacity: .7; }
+/* «¿Cuál has oído?»: el chino aparece debajo de cada opción solo al comprobar */
+.jg-op-zh { display: block; font-size: 15px; opacity: .7; margin-top: 4px; }

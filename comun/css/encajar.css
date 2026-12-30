@@ -1,0 +1,107 @@
+/* =====================================================================================
+   📏 QUE EL BOTÓN SE VEA SIEMPRE, SIN BAJAR   (25-dic-2026)
+   Si un ejercicio no cabe entero en la pantalla, juego.js (encajar) le pone la clase «prieto» y lo aprieta LO JUSTO:
+     --aire   de 0 a 1 · primero se quita aire de entre las piezas; no encoge nada
+     --talla  de 0 a 1 · y solo si no basta, encogen también las teclas, las fichas y los dibujos
+   Con los dos a 0 cada número es el de siempre (plastilina.css y juego.css). Lo que ya cabe no entra aquí.
+   Va el último, y es EL MISMO FICHERO en los tres cursos.
+   ===================================================================================== */
+
+/* el punto, la coma o el «?» van siempre con su palabra: sueltos se quedaban a veces solos en otro renglón y gastaban una fila */
+.jg-junto { display: inline-flex; align-items: inherit; gap: inherit; max-width: 100%; }
+
+/* ---------- la hoja y la barra de arriba ---------- */
+main#app.prieto { padding-top: calc(18px - 10px * var(--aire)); padding-bottom: calc(24px - 16px * var(--aire)); }
+.prieto > .jg-barra { margin-bottom: calc(8px - 6px * var(--aire)); }
+.prieto .jg-ej { padding-top: calc(8px - 8px * var(--aire)); padding-bottom: calc(10px - 8px * var(--aire)); }
+.prieto .jg-ej .jg-comprobar { margin: calc(14px - 4px * var(--aire)) 0 calc(4px - 4px * var(--aire)); }
+.prieto .jg-comprobar .primario { padding-top: calc(14px - 3px * var(--talla)); padding-bottom: calc(14px - 3px * var(--talla)); }
+/* si ni así cabe (una ventana muy bajita), el botón se queda pegado abajo, a la vista */
+.prieto .jg-ej .jg-comprobar { position: -webkit-sticky; position: sticky; bottom: 6px; z-index: 3; }
+
+/* ---------- lo de arriba: consigna, 🔊, traducción, 💡 y leyenda ---------- */
+.prieto .jg-con-fila { margin: calc(2px - 2px * var(--aire)) 0 calc(14px - 6px * var(--aire)); }
+.prieto .jg-con-gato .gatito { font-size: calc(62px - 14px * var(--talla)); }
+.prieto .jg-con-fila .jg-consigna, .prieto .jg-con-fila .consigna { padding-top: calc(10px - 3px * var(--talla)); padding-bottom: calc(10px - 3px * var(--talla)); }
+.prieto .jg-ej .jg-audio { margin: calc(6px - 4px * var(--aire)) 0 calc(12px - 4px * var(--aire)); }
+.prieto .jg-altavoz, .prieto .jg-lento { height: calc(56px - 10px * var(--talla)); }
+.prieto .jg-ej .jg-enunciado { margin: calc(10px - 4px * var(--aire)) 0 calc(16px - 6px * var(--aire)); }
+/* la 💡 no se pega nunca a lo de abajo: sobre la línea de los huecos, 17 px como poco */
+.prieto .ex-fila { margin: calc(12px - 3px * var(--aire)) 0 calc(18px - 4px * var(--aire)); }
+.prieto .ex-fila + .jg-linea { margin-top: calc(-6px + 6px * var(--aire)); }
+.prieto .ex-boton { padding-top: calc(7px - 4px * var(--talla)); padding-bottom: calc(7px - 4px * var(--talla)); }
+.prieto .jg-leyenda { margin: calc(4px - 2px * var(--aire)) auto calc(12px - 4px * var(--aire)); padding: calc(6px - 4px * var(--aire)) 12px; }
+
+/* ---------- la frase con sus huecos, las fichas y el teclado ---------- */
+.prieto .jg-linea { padding: calc(8px - 4px * var(--aire)) 0 calc(10px - 4px * var(--aire)); margin-bottom: calc(14px - 6px * var(--aire)); }
+.prieto .jg-linea .jg-frase { row-gap: calc(16px - 4px * var(--aire) - 2px * var(--talla)); }
+.prieto .jg-linea-f { row-gap: calc(10px - 2px * var(--aire)); }
+.prieto .jg-hueco { min-height: calc(48px - 10px * var(--talla)); }
+.prieto .jg-banco .jg-ficha, .prieto .jg-linea .jg-ficha, .prieto .jg-hueco.lleno {
+  font-size: calc(28px - 4px * var(--talla)); padding: calc(8px - 3px * var(--talla)) calc(14px - 3px * var(--talla)); }
+.prieto .jg-hueco-tecla { font-size: calc(28px - 4px * var(--talla)); }
+.prieto .jg-hueco-f { font-size: calc(24px - 3px * var(--talla)); }
+.prieto .jg-banco { gap: calc(12px - 4px * var(--aire)); margin: calc(10px - 4px * var(--aire)) 0 calc(18px - 8px * var(--aire)); }
+/* el teclado, antes de encoger, se hace más ancho: así la ⌫ no se queda sola en una fila */
+.prieto .jg-teclado { max-width: calc(440px + 160px * var(--aire)); gap: calc(8px - 2px * var(--aire)); margin-top: calc(6px - 4px * var(--aire)); }
+.prieto .jg-tecla { width: calc(52px - 6px * var(--talla)); height: calc(52px - 10px * var(--talla)); }
+.prieto .jg-tecla.espacio { width: auto; }
+.prieto .jg-tecla.borrar { width: 72px; }
+
+/* ---------- el dibujo de la pregunta ---------- */
+.prieto .jg-lamina { --alto: clamp(100px, 18vh, 160px); --dib: clamp(68px, 12vh, 104px); margin: calc(6px - 2px * var(--aire)) auto calc(16px - 6px * var(--aire)); }
+.prieto .jg-leyenda ~ .jg-lamina { --alto: clamp(80px, 12vh, 120px); --dib: clamp(54px, 8vh, 80px); }
+.prieto .jg-lamina.n2 { --dib: clamp(56px, 10vh, 88px); }
+.prieto .jg-lamina.n3 { --dib: clamp(44px, 8vh, 70px); }
+.prieto .jg-lamina.n4 { --dib: clamp(36px, 6.5vh, 56px); }
+.prieto .jg-lamina:has(+ .jg-ops:not(.rejilla)) { --alto: clamp(80px, 12vh, 120px); --dib: clamp(54px, 8vh, 80px); }
+.prieto .jg-ej .jg-lamina:not(.foto) { height: calc(var(--alto) * (1 - .4 * var(--talla))); }
+.prieto .jg-ej .jg-lamina:not(.foto) span { font-size: calc(var(--dib) * (1 - .34 * var(--talla))); }
+/* con foto y en una ventana estrecha (en el ordenador la foto va a un lado y no quita alto) */
+@media (max-width: 1039px) {
+  body .prieto .jg-ej .jg-lamina.foto { width: calc(clamp(120px, 30vh, 280px) * (1 - .55 * var(--talla))); height: calc(clamp(120px, 30vh, 280px) * (1 - .55 * var(--talla))); }
+  body .prieto .jg-ej .jg-lamina.foto.c2 { width: calc(clamp(200px, 48vh, 420px) * (1 - .55 * var(--talla))); height: calc(clamp(102px, 24vh, 212px) * (1 - .55 * var(--talla))); }
+  body .prieto .jg-ej .jg-lamina.foto.c3 { width: calc(clamp(270px, 60vh, 520px) * (1 - .55 * var(--talla))); height: calc(clamp(92px, 20vh, 176px) * (1 - .55 * var(--talla))); }
+}
+
+/* ---------- las respuestas ---------- */
+.prieto .jg-ej .jg-ops { margin: calc(14px - 6px * var(--aire)) 0; gap: calc(12px - 4px * var(--aire)); }
+.prieto .jg-op:not(.jg-op-palabra):not(.jg-op-emoji) { padding-top: calc(14px - 6px * var(--talla)); padding-bottom: calc(14px - 6px * var(--talla)); }
+body .prieto .jg-op-palabra { padding-top: calc(16px - 6px * var(--aire) - 6px * var(--talla)); padding-bottom: calc(16px - 6px * var(--aire) - 4px * var(--talla)); }
+.prieto .jg-op-palabra:has(.tonica) { padding-bottom: calc(20px - 6px * var(--aire) - 6px * var(--talla)); }
+.prieto .jg-op-palabra .jg-ficha-in.grande .jg-hz { font-size: calc(34px - 12px * var(--talla)); }   /* las expresiones largas, en menos renglones */
+.prieto .jg-ops:not(.fotos) .jg-op-emoji { min-height: calc(120px - 12px * var(--aire) - 28px * var(--talla)); padding-top: calc(12px - 6px * var(--talla)); padding-bottom: calc(12px - 6px * var(--talla)); }
+.prieto .jg-ops:not(.fotos) .jg-emoji:not(.n2):not(.n3):not(.n4) { font-size: calc(64px - 14px * var(--talla)); }
+
+/* ---------- unir parejas ---------- */
+.prieto .jg-parejas:not(.ancho), .prieto .jg-parejas:not(.ancho) .col { gap: calc(12px - 4px * var(--aire)); }
+.prieto .jg-parejas .jg-par { height: calc(96px - 8px * var(--aire) - 30px * var(--talla)); min-height: 0; }
+.prieto .jg-parejas.p6 .jg-par { height: calc(76px - 6px * var(--aire) - 16px * var(--talla)); padding-top: 4px; padding-bottom: 4px; }
+.prieto .jg-parejas.ancho .jg-par { height: calc(66px - 10px * var(--talla)); }
+.prieto .jg-parejas:not(.ancho) .jg-par-dib { font-size: calc(30px - 5px * var(--talla)); }
+
+/* ---------- el diálogo, la escena y la historia plegada ---------- */
+.prieto .jg-chat { gap: calc(14px - 6px * var(--aire)); margin: calc(8px - 4px * var(--aire)) 0 calc(18px - 8px * var(--aire)); }
+.prieto .jg-b-txt { padding-top: calc(10px - 4px * var(--talla)); padding-bottom: calc(10px - 4px * var(--talla)); }
+.prieto .jg-escena { min-height: calc(170px - 30px * var(--aire) - 40px * var(--talla)); margin: calc(6px - 2px * var(--aire)) 0 calc(16px - 6px * var(--aire)); }
+.prieto .jg-escena.chica { min-height: calc(96px - 12px * var(--aire) - 12px * var(--talla)); }
+.prieto .jg-hi-ver { margin: calc(6px - 2px * var(--aire)) 0 calc(14px - 6px * var(--aire)); }
+
+/* ---------- las conversaciones, cuando te toca hablar ---------- */
+.prieto .jg-cv { gap: calc(14px - 6px * var(--aire)); padding-top: calc(8px - 8px * var(--aire)); padding-bottom: calc(10px - 8px * var(--aire)); }
+.prieto .jg-cv-escena { font-size: calc(58px - 18px * var(--talla)); padding-top: calc(14px - 6px * var(--talla)); padding-bottom: calc(14px - 6px * var(--talla)); }
+.prieto .jg-cv .jg-comprobar { margin: calc(18px - 12px * var(--aire)) 0 calc(18px - 14px * var(--aire)); position: -webkit-sticky; position: sticky; bottom: 6px; z-index: 3; }
+
+/* ---------- hablar ---------- */
+.prieto .jg-ej .tarjeta { padding-top: calc(28px - 12px * var(--aire) - 6px * var(--talla)); padding-bottom: calc(28px - 12px * var(--aire) - 6px * var(--talla)); }
+.prieto .jg-ej .silabas { margin-top: calc(16px - 4px * var(--aire) - 2px * var(--talla)); }
+.prieto .jg-ej .zh-sig { margin-top: calc(12px - 4px * var(--aire)); }
+.prieto .jg-ej .acciones { margin-top: calc(18px - 8px * var(--aire)); }
+.prieto .jg-ej .tarjeta + .centrado { margin-top: calc(14px - 8px * var(--aire)); }
+.prieto .jg-ej .micro { margin: calc(20px - 14px * var(--aire)) 0 calc(8px - 4px * var(--aire)); padding-top: calc(16px - 5px * var(--talla)); padding-bottom: calc(16px - 5px * var(--talla)); }
+.prieto .jg-ej .resultado { margin: calc(8px - 5px * var(--aire)) 0; }
+.prieto .jg-ej .resultado + .centrado { margin-top: calc(16px - 12px * var(--aire)); }
+.prieto .jg-ej .centrado .enlace { margin-top: calc(8px - 6px * var(--aire)); }
+
+/* ---------- en un móvil estrecho, las tres láminas del comparativo no pasan del ancho ---------- */
+@media (max-width: 520px) { body .jg-ej .jg-lamina.foto.c3 { max-width: 100%; } }

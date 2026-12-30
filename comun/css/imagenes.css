@@ -1,0 +1,142 @@
+/* =====================================================================================
+   🖼️ LAS IMÁGENES DE LAS PALABRAS (24-dic-2026)
+   La palabra que tiene imagen (img/, js/imagenes.js) la enseña en vez del emoji.
+   En el ordenador va a la IZQUIERDA de la pregunta, en el hueco que estaba vacío: grande siempre, y sin empujar
+   nada hacia abajo. En una ventana estrecha va encima de las respuestas, y juego.js (encajarFoto) la encoge
+   lo justo para no tener que bajar.
+   ===================================================================================== */
+img.foto { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; -webkit-user-select: none; user-select: none; }
+
+/* «Palabra nueva»: la imagen, lo más grande de la tarjeta */
+.jg-tarjeta .jg-bola.foto { width: clamp(150px, 38vh, 360px); height: clamp(150px, 38vh, 360px); margin-bottom: 8px; padding: 6px; box-sizing: border-box;
+  border-radius: 34px; background: #fff; box-shadow: 8px 12px 26px rgba(240, 120, 170, .3); }
+.jg-bola.foto img.foto { border-radius: 28px; }
+.jg-tarjeta.con-foto { padding-top: 14px; padding-bottom: 12px; }
+
+/* la de la pregunta (con «body .jg-ej» delante para ganar a la altura que plastilina.css pone al emoji) */
+body .jg-ej .jg-lamina.foto { width: clamp(120px, 30vh, 280px); height: clamp(120px, 30vh, 280px); padding: 5px; box-sizing: border-box; background: #fff; border-radius: 30px; }
+body .jg-ej .jg-lamina.foto span { display: block; width: 100%; height: 100%; font-size: 0; filter: none; border-radius: 25px; }
+.jg-lamina.quieta { animation: none; }
+@media (min-width: 1040px) {
+  .jg-ej.con-foto { position: relative; }   /* la clase la pone vestir(): un Safari antiguo no sabe «:has» */
+  /* 50vw - 304px es lo que queda a cada lado de la columna; el resto, aire */
+  body .jg-ej .jg-lamina.foto { position: absolute; right: calc(100% + 26px); top: 50%; margin: calc(min(360px, 50vw - 360px) / -2) 0 0;
+    width: min(360px, calc(50vw - 360px)); height: min(360px, calc(50vw - 360px)); border-radius: 38px; padding: 7px; }
+  body .jg-ej .jg-lamina.foto span { border-radius: 31px; }
+}
+
+/* 26-dic: la frase con las imágenes de sus palabras (una o dos) y los emoticonos que dicen lo demás (.mas): 'el gato+💤'. Seguidas en
+   una ventana estrecha; en el ordenador, una debajo de otra */
+body .jg-ej .jg-lamina.foto.c2 span, body .jg-ej .jg-lamina.foto.c3 span { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; }
+body .jg-ej .jg-lamina.foto span img.foto { min-width: 0; min-height: 0; }
+body .jg-ej .jg-lamina.foto.c2 img.foto, body .jg-ej .jg-lamina.foto.c3 img.foto { border-radius: 24px; }
+.jg-lamina .mas { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 4px 8px; min-width: 0; min-height: 0; overflow: hidden;
+  font-size: 44px; line-height: 1; font-weight: 400; border-radius: 24px; background: linear-gradient(145deg, #fff0f7, #ffdcea); }
+body .jg-ej .jg-lamina.foto.c2 { width: clamp(200px, 48vh, 420px); height: clamp(102px, 24vh, 212px); }
+body .jg-ej .jg-lamina.foto.c3 { width: clamp(270px, 60vh, 520px); height: clamp(92px, 20vh, 176px); }
+@media (min-width: 1040px) {
+  body .jg-ej .jg-lamina.foto.c2, body .jg-ej .jg-lamina.foto.c3 { --l: min(290px, 50vw - 360px, 36vh); --h: calc(var(--l) * 2 - 7px); width: var(--l); height: var(--h); margin-top: calc(var(--h) / -2); }
+  body .jg-ej .jg-lamina.foto.c2.mas { --l: min(340px, 50vw - 360px, 48vh); --h: calc(var(--l) + 91px); }
+  body .jg-ej .jg-lamina.foto.c3 { --l: min(250px, 50vw - 360px, 30vh); --h: calc(var(--l) * 2 + 77px); }
+  body .jg-ej .jg-lamina.foto.c2 span, body .jg-ej .jg-lamina.foto.c3 span { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); }
+  body .jg-ej .jg-lamina.foto.c2.mas span { grid-template-rows: minmax(0, 1fr) 84px; }
+  body .jg-ej .jg-lamina.foto.c3.mas span { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) 76px; }
+  body .jg-ej .jg-lamina.foto.c3:not(.mas) { --l: min(178px, 24vh); --h: calc(var(--l) * 3 + 4px); }   /* tres imágenes */
+  .jg-lamina .mas { font-size: 56px; flex-wrap: nowrap; }
+}
+
+/* «Une las parejas»: la imagen a la izquierda del significado */
+body .jg-parejas .jg-par.con-foto { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; text-align: left; padding: 6px 14px 6px 7px; }
+.jg-par.con-foto .jg-par-dib { flex: none; width: 58px; height: 58px; border-radius: 15px; }
+.jg-parejas.ancho .jg-par.con-foto .jg-par-dib { width: 46px; height: 46px; border-radius: 12px; }
+
+/* «Elige el dibujo»: cuatro imágenes */
+.jg-ops.fotos { max-width: 520px; margin-left: auto; margin-right: auto; }
+.jg-ops.fotos .jg-op-emoji { min-height: 0; padding: 8px; border-radius: 28px; }
+.jg-ops.fotos .jg-emoji { display: block; width: 100%; max-width: clamp(110px, 23vh, 230px); height: auto; margin: 0 auto; font-size: 0; filter: none; border-radius: 20px; }
+
+/* con fotos, el color de elegida / bien / mal casi no se veía: el anillo, más ancho */
+.jg-ops.fotos .jg-op.elegida { box-shadow: 0 0 0 6px var(--cl-azul), 0 12px 24px rgba(80, 150, 200, .4); }
+.jg-ops.fotos .jg-op.correcta { box-shadow: 0 0 0 6px var(--cl-verde-borde); }
+.jg-ops.fotos .jg-op.incorrecta { box-shadow: 0 0 0 6px var(--cl-rojo-borde); }
+/* en el ordenador, a lo ancho: las cuatro en fila (más grandes que en dos filas), y en «Palabra nueva» la imagen a un
+   lado y la palabra al otro. Así caben enteras también en un portátil bajito */
+@media (min-width: 1040px) {
+  .jg-ops.rejilla.fotos { grid-template-columns: repeat(4, 1fr); max-width: none;
+    margin-left: calc(50% - min(1180px, 100vw - 120px, 144vh) / 2); margin-right: calc(50% - min(1180px, 100vw - 120px, 144vh) / 2); }
+  .jg-ops.fotos .jg-emoji { max-width: none; }
+  .jg-tarjeta.con-foto { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; margin-left: -110px; margin-right: -110px; padding: 18px 24px 18px 18px; }
+  .jg-tarjeta.con-foto .jg-bola.foto { grid-row: 1 / span 3; width: clamp(200px, 100vh - 370px, 360px); height: clamp(200px, 100vh - 370px, 360px); margin: 0; }
+  .jg-tarjeta.con-foto .jg-grande { align-self: end; }
+}
+
+/* la ficha de la palabra tocada */
+.jg-hoja-dib.foto { width: clamp(110px, 20vh, 150px); height: clamp(110px, 20vh, 150px); padding: 4px; box-sizing: border-box; background: #fff; border-radius: 26px; }
+.jg-hoja-dib.foto img.foto { border-radius: 22px; }
+
+/* 📒 mi cuaderno */
+.cu-dib, .cu-dib.varios { min-width: 60px; }   /* también las que no tienen imagen: así las palabras quedan en fila */
+.cu-dib img.foto { width: 60px; height: 60px; border-radius: 15px; }
+
+/* la guía de los sonidos: la imagen a la izquierda de la palabra y el 🔊 en su esquina */
+.jg-guia { --son: 92px; }
+@media (max-height: 760px) { .jg-guia { --son: 64px; } body .jg-guia { padding-top: 2px; padding-bottom: 4px; } }
+.jg-son.con-foto { display: grid; grid-template-columns: var(--son) minmax(0, 1fr); column-gap: 10px; justify-items: center; }
+.jg-son.con-foto img.foto { grid-column: 1; grid-row: 1 / span 2; width: var(--son); height: var(--son); border-radius: 16px; }
+.jg-son.con-foto .jg-son-es { grid-column: 2; grid-row: 1; align-self: end; }
+.jg-son.con-foto small { grid-column: 2; grid-row: 2; align-self: start; }
+body .jg-son.con-foto::after { grid-column: 1; grid-row: 1 / span 2; align-self: end; justify-self: end; z-index: 1; margin: 0 -5px -5px 0; padding: 4px; border-radius: 50%;
+  font-size: 15px; line-height: 1; opacity: 1; background: #fff; box-shadow: 0 2px 5px rgba(170, 100, 150, .35); }
+body .jg-caso .jg-son.con-foto { width: calc(var(--son) + 124px); padding: 7px 10px 7px 7px; }
+.jg-son-palabras .jg-son.con-foto { padding: 7px 10px 7px 7px; }
+.jg-son-palabras.pocas { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+/* en una fila de cuatro o cinco, la imagen encima */
+.jg-son-palabras:not(.pocas) .jg-son.con-foto { grid-template-columns: minmax(0, 1fr); padding: 7px 7px 10px; }
+.jg-son-palabras:not(.pocas) .jg-son.con-foto img.foto { grid-row: 1; }
+.jg-son-palabras:not(.pocas) .jg-son.con-foto .jg-son-es { grid-column: 1; grid-row: 2; }
+.jg-son-palabras:not(.pocas) .jg-son.con-foto small { grid-column: 1; grid-row: 3; }
+body .jg-son-palabras:not(.pocas) .jg-son.con-foto::after { grid-row: 1; margin: 0 -2px -4px 0; }
+/* dos o tres que no caben con la imagen al lado (computer, go to the shop) */
+.jg-son-palabras.anchas { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+/* seis: tres y tres, y más grandes */
+.jg-son-palabras.seis { grid-template-columns: repeat(3, 1fr); }
+@media (min-width: 1040px) { .jg-son-palabras.seis { --son: clamp(60px, (100vh - 520px) / 2, 150px); } }
+/* las páginas de «letra, cómo se dice y su palabra»: cuatro o cinco una debajo de otra no cabían (en el Mac de Lin había que
+   bajar ya antes de las imágenes). En el ordenador, en dos columnas: caben enteras y la imagen puede ser más grande */
+@media (min-width: 1040px) {
+  .jg-guia.casos { --son: clamp(76px, 13vh, 116px); display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px;
+    margin-left: calc(50% - min(1160px, 100vw - 80px) / 2); margin-right: calc(50% - min(1160px, 100vw - 80px) / 2); }
+  .jg-guia.casos .jg-guia-tit { grid-column: 1 / -1; margin: 0; }
+  body .jg-guia.casos .jg-caso { margin: 0; }
+  .jg-guia.casos .jg-son-palabras:not(.pocas) { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }   /* una fila de cuatro o cinco, a todo lo ancho */
+}
+@media (max-width: 600px) {   /* en el móvil, al lado de la letra no cabe: también encima */
+  .jg-guia { --son: 52px; }
+  body .jg-caso .jg-son.con-foto { width: 92px; grid-template-columns: minmax(0, 1fr); }
+  .jg-caso .jg-son.con-foto img.foto { grid-row: 1; } .jg-caso .jg-son.con-foto .jg-son-es { grid-column: 1; grid-row: 2; }
+  .jg-caso .jg-son.con-foto small { grid-column: 1; grid-row: 3; } body .jg-caso .jg-son.con-foto::after { grid-row: 1; }
+}
+
+/* =====================================================================================
+   🎨 LOS EMOTICONOS, DIBUJADOS (25-dic-2026): js/emoticonos.js dice cuál es el de cada uno (.e-1f4d5) y
+   js/dibujos-grandes.js los pone. Se dibujan un poco más grandes que la letra, pero ocupan lo mismo (el margen de menos):
+   así ninguna pantalla crece y el botón se sigue viendo
+   ===================================================================================== */
+.emo { display: inline-block; width: 1.18em; height: 1.18em; margin: -.09em 0; line-height: 1; font-style: normal; vertical-align: middle;
+  background-position: center; background-size: contain; background-repeat: no-repeat; }
+dib-g.emo { margin: -.09em .06em; }
+dib-g.emo.grande { font-size: 1em; margin: -.09em 0; }
+.emo dib-t { position: absolute; width: 0; height: 0; overflow: hidden; font-size: 0; opacity: 0; }   /* el emoticono, escrito y sin verse; absolute: si contara como renglón, el botón 💡 bajaba y su fila crecía 12 px */
+.emo.gatito { width: 1em; height: 1em; margin: 0; background-size: 94%; }                         /* el animal que ha elegido */
+/* 26-dic: «el gato se ha quedado enano». En la barra de los juegos el tamaño lo ponía solo la regla del svg */
+.jg-anda .emo.gatito { display: block; font-size: 72px; margin-left: -4px; }
+@media (max-width: 560px) { .jg-anda .emo.gatito { font-size: 56px; margin-left: -3px; } }
+.fondo-dib .emo, .jg-regalo .emo { display: block; margin: 0; }
+/* los dos que van escritos en el css: el altavoz de las tarjetas de los sonidos y la flor de las listas */
+.con-emo body .jg-son::after { content: ''; width: 1.3em; height: 1.3em; background: url("../img/emo/1f50a.webp") center / contain no-repeat; opacity: 1; }
+.con-emo body .jg-son.con-foto::after { box-sizing: content-box; width: 1em; height: 1em; background-color: #fff; }
+.con-emo .trucos { list-style: none; padding-left: 0; }
+.con-emo .trucos li { padding-left: 38px; background: url("../img/emo/1f338.webp") 0 0 / 28px 28px no-repeat; min-height: 28px; }
+
+/* en las bolas del camino, el dibujo más grande que la letra (sin que la bola crezca) */
+.jg-nodo .emo { width: 1.5em; height: 1.5em; margin: -.25em; }

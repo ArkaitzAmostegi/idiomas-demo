@@ -1,0 +1,219 @@
+/* ============================================================
+   DISEÑO (21-dic). El autor eligió de la muestra de 3 modelos:
+   «quiero el A en los senderos y el B en la portada»:
+     · el CAMINO con la portada en TRES COLUMNAS (modelo A): menú a la izquierda, camino en medio,
+       «hoy» a la derecha. Solo en pantalla ancha (≥980px); en el móvil queda la columna de siempre.
+     · la BIENVENIDA con palabras flotando alrededor (modelo B): «Aprender jugando».
+     · y en todo: botones de PLASTILINA como los de los juegos (sin el escalón duro, las «aristas»).
+   Va con js/diseno.js (que pone body.diseno). Se carga el último: quitar sus dos líneas del index.html
+   deja el curso como estaba. Capturas de la muestra en .
+   ============================================================ */
+
+/* ============================================================
+   LOS BOTONES de la portada pasan a ser de PLASTILINA, como los de los juegos:
+   nada de escalón duro debajo («aristas»); luz por dentro arriba-izquierda y sombra suave fuera.
+   ============================================================ */
+body.diseno {
+  --md-rosa: linear-gradient(145deg, #ff9cc0 0%, #f06595 45%, #e64980 100%);
+  --md-lila: linear-gradient(145deg, #c5b3ff 0%, #9775fa 55%, #845ef7 100%);
+  --md-color: 8px 12px 22px rgba(194, 37, 92, .28), inset -5px -7px 12px rgba(140, 0, 60, .22), inset 5px 5px 10px rgba(255, 255, 255, .45);
+  --md-color-lila: 8px 12px 22px rgba(112, 72, 232, .28), inset -5px -7px 12px rgba(60, 20, 150, .22), inset 5px 5px 10px rgba(255, 255, 255, .45);
+}
+.diseno .pestanas button, .diseno .niveles button, .diseno .leccion {
+  border: 0; border-radius: 24px; background: var(--cl-fondo); box-shadow: var(--cl-sombra-p); transition: transform .15s, box-shadow .15s;
+}
+.diseno .pestanas button { padding: 14px 10px; }
+.diseno .niveles button { padding: 10px 6px; }
+.diseno .pestanas button:hover, .diseno .niveles button:hover { transform: translateY(-2px); }
+.diseno .pestanas button:active, .diseno .niveles button:active, .diseno .leccion:active:not(:disabled) { transform: translateY(2px); box-shadow: var(--cl-hundido); }
+.diseno .pestanas button.activa { background: var(--md-rosa); color: #fff; box-shadow: var(--md-color); }
+.diseno .niveles button.activo { background: var(--md-lila); color: #fff; box-shadow: var(--md-color-lila); }
+.diseno .leccion.siguiente { box-shadow: var(--cl-sombra-p), 0 0 0 4px rgba(240, 101, 149, .35); }
+.diseno .contador, .diseno .cabeza-unidad, .diseno .aviso, .diseno .jg-banner {
+  border: 0; border-radius: 26px; box-shadow: var(--cl-sombra);
+}
+.diseno .contador { background: var(--cl-fondo); }
+.diseno .progreso { box-shadow: var(--cl-hundido); background: #fbe9f1; height: 16px; }
+.diseno .progreso > div { border-radius: 999px; background: var(--md-rosa); box-shadow: inset 2px 2px 4px rgba(255, 255, 255, .5); }
+.diseno .boton-repaso { border: 0; border-radius: 26px; background: var(--md-lila); box-shadow: var(--md-color-lila); }
+.diseno .boton-repaso:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 4px 5px 10px rgba(60, 20, 150, .35); }
+/* los chips de la cabecera: sin escalón */
+.diseno .cabecera .chip-boton, .diseno .cabecera .chip-boton:hover {
+  border: 0; box-shadow: 6px 8px 16px rgba(120, 0, 60, .22), inset -3px -4px 8px rgba(210, 160, 200, .35), inset 3px 3px 6px #fff;
+}
+.diseno .cabecera .chip-boton:active { box-shadow: inset 3px 4px 8px rgba(170, 100, 150, .3); }
+.diseno .cabecera { border-radius: 30px; box-shadow: 10px 16px 32px rgba(194, 37, 92, .25), inset -8px -10px 20px rgba(120, 40, 160, .18), inset 8px 8px 16px rgba(255, 255, 255, .3); }
+/* los nodos del camino: bolas de plastilina (antes: círculo con escalón de 6px) */
+.diseno .jg-nodo:not(.cerrado) {
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--c) 45%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 82%, #000) 100%);
+  box-shadow: 0 12px 20px color-mix(in srgb, var(--c) 35%, transparent), inset -6px -8px 12px color-mix(in srgb, var(--c) 70%, #000 30%), inset 6px 6px 10px rgba(255, 255, 255, .35);
+  border-radius: 50%; height: 76px;
+}
+.diseno .jg-nodo:not(.cerrado):active { transform: translateY(3px) scale(.97); }
+.diseno .jg-nodo.cerrado { background: radial-gradient(circle at 34% 28%, #f1f3f5, #ced4da 60%, #adb5bd); box-shadow: 0 8px 14px rgba(0, 0, 0, .1), inset -4px -6px 10px rgba(0, 0, 0, .12), inset 4px 4px 8px #fff; height: 76px; }
+.diseno .jg-banner { box-shadow: 8px 12px 24px color-mix(in srgb, var(--c) 22%, transparent), inset -5px -7px 12px color-mix(in srgb, var(--c) 14%, transparent), inset 5px 5px 10px #fff; }
+
+/* ============================================================
+   LA BIENVENIDA (cada vez que se abre el curso)
+   ============================================================ */
+.md-bienvenida { position: fixed; inset: 0; z-index: 1500; display: flex; align-items: center; justify-content: center;
+  padding: 24px; overflow: auto; text-align: center; color: var(--texto);
+  background:
+    radial-gradient(700px 500px at 10% 0%, rgba(200, 180, 255, .7), transparent 60%),
+    radial-gradient(700px 500px at 90% 100%, rgba(255, 200, 160, .6), transparent 60%),
+    linear-gradient(160deg, #ece6ff 0%, #ffe3f0 55%, #ffefe2 100%);
+  animation: md-entra .5s ease-out; }
+.md-bienvenida.fuera { animation: md-sale .45s ease-in forwards; }
+@keyframes md-entra { from { opacity: 0; transform: scale(1.03); } }
+@keyframes md-sale { to { opacity: 0; transform: scale(.97); } }
+.md-bv-caja { position: relative; z-index: 1; max-width: 460px; width: 100%; padding: 34px 28px 30px; border-radius: 40px;
+  background: var(--cl-fondo); box-shadow: 16px 22px 44px rgba(170, 100, 150, .28), inset -10px -12px 22px rgba(210, 160, 200, .3), inset 10px 10px 18px #fff; }
+.md-bv-gato { width: 150px; height: 150px; margin: 0 auto 6px; border-radius: 50%; display: grid; place-items: center; font-size: 120px;
+  background: #fff; box-shadow: 10px 14px 26px rgba(170, 100, 150, .25), inset -6px -8px 14px rgba(210, 160, 200, .3), inset 6px 6px 12px #fff;
+  animation: md-bota 2.4s ease-in-out infinite; }
+@keyframes md-bota { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-10px) rotate(-3deg); } }
+.md-bv-tit { margin: 14px 0 0; font-size: 44px; letter-spacing: 0; color: #e64980;
+  text-shadow: 0 2px 0 #fff, 0 8px 22px rgba(230, 73, 128, .3); }
+.md-bv-es { margin: 0; font-size: 22px; font-weight: 800; font-style: italic; color: #9775fa; }
+.md-bv-sub { margin: 14px auto 0; max-width: 340px; line-height: 1.6; color: #7a4a63; }
+.md-bv-sub small { display: block; font-style: italic; color: #b07a95; font-size: 13px; margin-top: 2px; }
+.md-bv-boton { margin-top: 24px; width: 100%; max-width: 320px; border: 0; border-radius: 999px; padding: 18px; font-size: 22px; font-weight: 800; color: #fff;
+  background: var(--md-rosa); box-shadow: var(--md-color); animation: md-late 1.8s ease-in-out infinite; }
+.md-bv-boton small { font-size: 15px; opacity: .9; margin-left: 6px; font-style: italic; }
+.md-bv-boton:active { transform: scale(.97); }
+@keyframes md-late { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+
+/* las palabras flotan alrededor de la caja */
+.md-bv-nube { position: absolute; inset: 0; pointer-events: none; }
+.md-bienvenida .md-bv-caja { background: rgba(255, 248, 252, .92); }
+
+/* las burbujas de palabras (dónde va cada una: repartir(), en diseno.js) */
+.md-burbuja[hidden] { display: none; }
+.md-burbuja { position: absolute; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; font-size: 42px;
+  background: rgba(255, 248, 252, .85); box-shadow: 10px 14px 26px rgba(170, 100, 150, .2), inset -6px -8px 14px rgba(210, 160, 200, .3), inset 6px 6px 12px #fff;
+  animation: md-flota 7s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -1.1s); }
+.md-burbuja.palabra { width: auto; height: auto; min-width: 92px; padding: 14px 18px; border-radius: 30px; font-size: 18px; line-height: 1.2; color: #a0527a; }
+.md-burbuja.palabra small { display: block; font-size: 15px; color: #9775fa; }
+@keyframes md-flota { 0%, 100% { transform: translate(0, 0) rotate(-2deg); } 50% { transform: translate(6px, -16px) rotate(3deg); } }
+
+/* ============================================================
+   LA PORTADA EN TRES COLUMNAS (solo con pantalla ancha; en el móvil queda como siempre, con plastilina)
+   ============================================================ */
+main#app.md-3col { max-width: 1260px; display: flex; align-items: flex-start; gap: 26px; padding-top: 26px; }
+.md-3col > .md-izq, .md-3col > .md-der { position: sticky; top: 22px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.md-3col > .md-izq { width: 220px; }
+.md-3col > .md-der { width: 260px; }
+.md-3col > .md-centro { flex: 1 1 0; min-width: 0; max-width: 620px; }
+.md-3col .md-logo { padding: 22px 20px; margin: 0; }
+.md-3col .md-logo h1 { font-size: 2.3rem; }
+.md-3col .md-izq .pestanas { flex-direction: column; margin: 0; gap: 12px; }
+.md-3col .md-izq .pestanas button { font-size: 1.1rem; padding: 18px 14px; }
+.md-3col .md-izq .niveles { display: grid; grid-template-columns: 1fr 1fr; margin: 0; gap: 10px; }
+.md-3col .md-izq .niveles button { padding: 14px 6px; font-size: 1.05rem; }
+.md-3col .md-panel { flex-direction: column; align-items: center; gap: 12px; padding: 22px 16px 18px; margin: 0; }
+.md-3col .md-panel .cab-der { flex-direction: column-reverse; align-items: center; display: flex; gap: 12px; }
+.md-3col .md-panel .jg-perfil .jg-avatar { font-size: 92px; width: 120px; height: 120px; }
+.md-3col .md-panel .chip-boton { min-width: 140px; justify-content: center; }
+.md-bocadillo { position: relative; background: #fff; color: #a0527a; font-weight: 800; padding: 10px 16px; border-radius: 20px; text-align: center;
+  box-shadow: 0 6px 14px rgba(120, 0, 60, .18); }
+.md-bocadillo small { display: block; font-weight: 500; font-style: italic; color: #b07a95; font-size: 12px; }
+.md-3col .md-der .contador { margin: 0; }
+.md-seguir { border: 0; border-radius: 26px; padding: 18px; font-size: 1.25rem; font-weight: 800; color: #fff; background: var(--md-rosa); box-shadow: var(--md-color); }
+.md-seguir small { display: block; font-size: .8rem; font-style: italic; font-weight: 500; opacity: .9; }
+.md-seguir:active { transform: translateY(2px); box-shadow: inset 4px 5px 10px rgba(140, 0, 60, .35); }
+.md-3col .md-centro > .cabeza-unidad:first-child { margin-top: 0; }
+
+/* el texto pequeño dentro de los botones de color, en blanco (el <small> general es gris) */
+.md-bv-boton small, .md-seguir small, .diseno .pestanas button.activa small { color: rgba(255, 255, 255, .92); }
+/* en el móvil las burbujas son más pequeñas y la caja va por delante */
+@media (max-width: 600px) {
+  .md-burbuja.palabra { min-width: 0; padding: 8px 12px; font-size: 14px; border-radius: 20px; }
+  .md-burbuja.palabra small { font-size: 12px; }
+  .md-bv-caja { padding: 26px 20px 24px; }
+  .md-bv-gato { width: 120px; height: 120px; font-size: 96px; }
+  .md-bv-tit { font-size: 34px; }
+}
+
+/* el español de «hoy» y «continuar» solo en ?prueba, como el resto de la portada */
+.md-bocadillo small.prueba, .md-seguir small.prueba, .md-bv-sub small.prueba { display: none; }
+.con-prueba .md-bocadillo small.prueba, .con-prueba .md-seguir small.prueba, .con-prueba .md-bv-sub small.prueba { display: block; }
+.con-prueba .md-seguir small.prueba { color: rgba(255, 255, 255, .92); font-size: .8rem; }
+.con-prueba .cabecera .md-bocadillo .prueba { color: #b07a95; }   /* dentro de la cabecera la ?prueba va en blanco: aquí el fondo es blanco */
+
+/* ---------- 21-dic: ampliar el repaso ----------
+   👑 corona en la esquina del nodo (con el número a partir de la 2ª), anillo dorado que late si HOY se
+   puede ganar la siguiente; 🏆 el Gran repaso en dorado; botones 👑 y 🏋️ con su color. */
+.jg-corona { position: absolute; top: -10px; left: calc(50% + 18px); width: 32px; height: 32px; display: grid; place-items: center;
+  font-size: 19px; line-height: 1; z-index: 2; border-radius: 50%; background: #fff;
+  box-shadow: 0 4px 8px rgba(150, 90, 0, .3), inset -2px -3px 5px rgba(250, 176, 5, .25); pointer-events: none; }
+.jg-corona b { position: absolute; right: -6px; bottom: -5px; min-width: 15px; padding: 1px 3px; border-radius: 9px;
+  background: #f59f00; color: #fff; font: 700 10px/1.2 system-ui, sans-serif; text-align: center; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.jg-corona.n3 b { background: #e8590c; }
+.diseno .jg-nodo.corona-lista:not(.cerrado) { animation: md-corona-late 1.8s ease-in-out infinite; }
+@keyframes md-corona-late {
+  0%, 100% { outline: 4px solid rgba(250, 176, 5, .25); outline-offset: 3px; }
+  50% { outline: 4px solid rgba(250, 176, 5, .85); outline-offset: 6px; }
+}
+.jg-nodo.t-granRepaso { --c: #f59f00; }
+.jg-banner.granRepaso { --c: #f59f00; margin-top: 14px; }
+.jg-pop-corona { margin: 6px 0 0; font-size: 14px; font-weight: 600; }
+.jg-corona-gana { margin-top: 16px; font-weight: 700; color: #d9480f; font-size: 17px; }
+.jg-corona-gana span { display: block; font-size: 42px; line-height: 1.2; animation: md-corona-entra .6s cubic-bezier(.3, 1.6, .6, 1); }
+@keyframes md-corona-entra { from { transform: scale(.3) rotate(-20deg); opacity: 0; } }
+.diseno .boton-repaso.corona { background: linear-gradient(135deg, #ffd43b, #f59f00); box-shadow: 0 10px 20px rgba(245, 159, 0, .35), inset -4px -6px 10px rgba(180, 90, 0, .3), inset 4px 4px 8px rgba(255, 255, 255, .45); }
+.diseno .boton-repaso.libre { background: linear-gradient(135deg, #63e6be, #12b886); box-shadow: 0 10px 20px rgba(18, 184, 134, .3), inset -4px -6px 10px rgba(0, 100, 70, .3), inset 4px 4px 8px rgba(255, 255, 255, .45); }
+.boton-repaso + .boton-repaso { margin-top: 10px; }
+
+/* ---------- 21-dic: el caminito entre sitios y sin los puntos de debajo ----------
+   «quita lo de abajo de cada sitio (cuántos juegos): eso lo hace el círculo que se va rellenando»
+   y «cuando se acaba un sitio, que salga un caminito hasta el siguiente». La curva la mide juego.js
+   (caminitos) y va DETRÁS de los nodos: puntos redondos del color del tema. */
+.jg-puntos { display: none; }
+.diseno .jg-camino { position: relative; gap: 30px; }
+.jg-fila { z-index: 1; }
+.jg-senda { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 0; }
+/* 21-dic: el caminito son BALDOSAS (5 por juego del sitio al que llega), en dos tonos del color del tema */
+.jg-senda .guia { fill: none; stroke: none; }
+.jg-senda .baldosa { fill: color-mix(in srgb, var(--c) 45%, #fff); stroke: color-mix(in srgb, var(--c) 70%, #fff); stroke-width: 1;
+  filter: drop-shadow(0 2px 1.5px color-mix(in srgb, var(--c) 30%, transparent)); }
+.jg-senda .huella { fill: color-mix(in srgb, var(--c) 45%, #fff); }
+.jg-senda .b2 { fill: color-mix(in srgb, var(--c) 32%, #fff); }
+.jg-senda .b3 { fill: color-mix(in srgb, var(--c) 55%, #fff); }
+.jg-senda .b4 { fill: color-mix(in srgb, var(--c) 28%, #fff); }
+.jg-senda .brillo { fill: #fff; opacity: .45; }
+.jg-senda .veta { stroke: color-mix(in srgb, var(--c) 70%, #fff); stroke-width: 1; stroke-linecap: round; }
+.jg-senda polygon.baldosa { stroke-linejoin: round; }
+.jg-senda .nueva { transform-box: fill-box; transform-origin: center; animation: md-baldosa .45s cubic-bezier(.3, 1.6, .6, 1) both; }
+@keyframes md-baldosa { from { transform: scale(0) rotate(-25deg); opacity: 0; } }
+
+/* ---------- 22-dic: dibujos del curso en el fondo, pálidos y difuminados (js/fondo.js) ----------
+   Para que se vean más o menos: --fondo-fuerza (0 = nada, 1 = como un emoji normal) */
+.fondo-dib { --fondo-fuerza: .18; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; user-select: none; -webkit-user-select: none;
+  opacity: var(--fondo-fuerza); }
+.fondo-dib span { position: absolute; top: 0; line-height: 1; will-change: transform; }
+.fondo-dib b { display: block; font-weight: 400; filter: saturate(.6) brightness(1.35) contrast(.7) blur(1.2px); }
+.fondo-dib i { display: block; font-style: normal; will-change: transform;
+  transform: rotate(var(--g)); animation: fondo-flota 9s ease-in-out infinite alternate; }
+@keyframes fondo-flota { from { transform: rotate(var(--g)); } to { transform: translate(var(--x), var(--y)) rotate(var(--g2)); } }
+@media (prefers-reduced-motion: reduce) { .fondo-dib i { animation: none; } }
+/* solo donde están los sitios y el caminito («en los juegos no lo quiero») */
+body:not(:has(.jg-camino)) .fondo-dib { display: none; }
+@media (max-width: 700px) { .fondo-dib i { scale: .72; } .fondo-dib span:nth-child(2n) { display: none; } }
+@media print { .fondo-dib { display: none; } }
+
+/* ---------- 23-dic: «Saltar aquí» en los repasos 🔀, ⛽ y 🏆 que aún no tocan (juego.js: saltar) ----------
+   El sitio va a medio color (ni gris de cerrado ni entero de abierto: se puede pulsar) y, a su lado, el bocadillo. */
+.diseno .jg-nodo.salto { filter: saturate(.6) brightness(1.18) drop-shadow(0 8px 10px rgba(120, 40, 100, .16)); }
+.jg-saltar { position: absolute; left: calc(100% + 26px); top: 50%; transform: translateY(-50%); white-space: nowrap; border: 0; border-radius: 20px;
+  padding: 10px 18px; background: #fff8fc; color: #0b7285; font: inherit; font-size: 17px; font-weight: 800; line-height: 1.25; cursor: pointer; box-shadow: var(--cl-sombra-p); }
+.jg-saltar.t-granRepaso { color: #a34e00; }
+.jg-saltar.t-mezcla { color: #5f3dc4; }
+.jg-saltar::before { content: ''; position: absolute; left: -6px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 4px; background: inherit; transform: rotate(45deg); }
+.jg-saltar.izq { left: auto; right: calc(100% + 26px); }
+.jg-saltar.izq::before { left: auto; right: -6px; }
+.jg-saltar:active { transform: translateY(-50%) scale(.96); }
+.jg-pop-salto { margin: 8px 0 0; padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, .95); color: #5c2a45; line-height: 1.5; }
+.jg-pop .jg-pop-salto .prueba { color: #8a6078; }
+.jg-pop { scroll-margin: 16px 0 48px; }
+@media (max-width: 480px) { .jg-saltar { left: calc(100% + 20px); padding: 8px 12px; font-size: 15px; } .jg-saltar.izq { right: calc(100% + 20px); } }
+@media (max-width: 350px) { .jg-saltar { left: calc(100% + 12px); padding: 7px 9px; font-size: 14px; } .jg-saltar.izq { right: calc(100% + 12px); } }

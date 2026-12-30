@@ -1,0 +1,365 @@
+/* ============================================================
+   PLASTILINA (11-dic). El autor eligió la muestra 2: «me quedo con el de plastilina».
+   Todo blandito e hinchado, como de goma, en pastel: luz por dentro arriba a la izquierda, sombra suave fuera.
+   Se carga EL ÚLTIMO (después de estilo.css y juego.css) y solo cambia el aspecto: quitar esta
+   línea del index.html deja el curso como estaba.
+   ============================================================ */
+:root {
+  --cl-fondo: #fff8fc;
+  --cl-sombra: 10px 14px 28px rgba(170, 100, 150, .22), inset -6px -8px 14px rgba(210, 160, 200, .25), inset 6px 6px 12px #fff;
+  --cl-sombra-p: 4px 6px 12px rgba(170, 100, 150, .2), inset -3px -4px 8px rgba(210, 160, 200, .3), inset 3px 3px 6px #fff;
+  --cl-hundido: inset 4px 5px 10px rgba(170, 100, 150, .22), inset -3px -3px 6px #fff;
+  --cl-azul: #74c0fc; --cl-azul-fondo: #e3f7ff;
+  --cl-verde: #3fc497; --cl-verde-fondo: #e6fcf5; --cl-verde-borde: #63e6be;
+  --cl-rojo-fondo: #fff0f3; --cl-rojo-borde: #ffa8a8;
+}
+
+/* el fondo: lila → rosa → melocotón */
+body {
+  background-image:
+    radial-gradient(900px 520px at -5% -8%, rgba(200, 180, 255, .45), transparent 62%),
+    radial-gradient(820px 600px at 50% 112%, rgba(255, 200, 160, .35), transparent 62%),
+    linear-gradient(160deg, #ece6ff 0%, #ffe3f0 55%, #ffefe2 100%);
+}
+
+/* la hoja del ejercicio ya no es una caja: cada pieza es de plastilina y flota sobre el fondo */
+body .jg-ej, body .jg-guia, body .jg-gram, body .jg-cv, body .jg-cv-intro {
+  background: transparent; border: 0; box-shadow: none; padding: 8px 4px 10px;
+}
+
+/* ---------- 11-dic (5ª): TODO CENTRADO («las tarjetas más centradas… revisa lo que no esté centrado») ----------
+   Cualquier pantalla con la barra de arriba es una columna de alto completo y su contenido queda en medio
+   del hueco entre la barra y el suelo. El colchón de 120px de abajo solo hace falta si hay botón FIJO abajo
+   (.pie, como en «Palabra nueva»); en los ejercicios COMPROBAR va dentro de la hoja. */
+/* la pantalla final y el resumen no tienen barra, pero se centran igual */
+main#app:has(> .jg-final), main#app:has(> .jg-resumen) { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; padding-bottom: 110px; }
+main#app > .jg-final, main#app > .jg-resumen { margin-top: auto; margin-bottom: auto; }
+main#app:has(> .jg-barra) { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; padding-bottom: 24px; }
+main#app:has(> .jg-barra):has(> .pie:not(:empty)) { padding-bottom: 110px; }
+main#app:has(> .jg-barra) > .jg-barra + * { margin-top: auto; }
+main#app:has(> .jg-barra) > .jg-tarjeta, main#app:has(> .jg-barra) > .jg-ej, main#app:has(> .jg-barra) > .jg-gram { margin-bottom: auto; }
+/* y dentro, cada pieza en el eje del medio */
+.jg-con-fila { justify-content: center; }
+.jg-ej .jg-audio, .jg-tarjeta .jg-audio { justify-content: center; }
+.jg-ej .jg-enunciado, .jg-ej .jg-linea, .jg-ej .jg-frase-tx, .jg-ej .jg-consigna + .jg-enunciado { justify-content: center; text-align: center; }
+.jg-ej .jg-op:not(.jg-op-emoji) { justify-content: center; text-align: center; }
+
+/* ---------- las piezas de plastilina ---------- */
+.jg-op, .jg-par, .jg-tarjeta, .jg-gram-txt, .jg-cv-b, .jg-cv-narra, .jg-cv-objetivo, .jg-res-carta,
+.jg-caso, .jg-hi-ver, .jg-escena, .jg-ej .tarjeta, .jg-xp, .jg-hoja, .jg-input, .jg-frase-tx, .jg-b-txt, .jg-cv-pista-txt {
+  background: var(--cl-fondo); border: 0; border-radius: 26px; box-shadow: var(--cl-sombra); color: var(--jg-texto);
+}
+.jg-ficha, .jg-tecla, .jg-son, .jg-lento, .jg-tecla-modo, .jg-son-todo, .jg-cv-pista {
+  background: var(--cl-fondo); border: 0; border-radius: 18px; box-shadow: var(--cl-sombra-p);
+}
+.jg-ficha:active, .jg-tecla:active, .jg-son:active { transform: translateY(2px); box-shadow: var(--cl-hundido); }
+/* la ficha ya usada deja un hueco hundido en la plastilina */
+.jg-ficha.usada { background: rgba(200, 150, 190, .14); box-shadow: var(--cl-hundido); }
+
+/* ---------- 11-dic (6ª): la LÍNEA donde se montan las fichas («no quedan bien en la línea, son muy pequeñas y
+   redondeadas») ----------
+   Cada hueco vacío es un agujero hundido del tamaño de una ficha; la ficha puesta es IGUAL que la del banco
+   (mismo tamaño, misma esquina, misma sombra), sin raya verde debajo. */
+.jg-linea { min-height: 0; padding: 8px 0 10px; line-height: 1.2; }
+.jg-linea .jg-frase { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 8px; }
+/* UN solo tamaño para la ficha, esté en el banco o ya puesta en la línea */
+.jg-banco .jg-ficha, .jg-linea .jg-ficha, .jg-hueco.lleno { font-size: 28px; line-height: 1.15; padding: 8px 14px; min-width: 52px; border-radius: 18px; }
+.jg-banco { gap: 12px; }
+.jg-hueco { min-width: 64px; min-height: 48px; padding: 0; border: 0; border-radius: 18px; align-items: center; vertical-align: middle;
+  background: rgba(200, 150, 190, .14); box-shadow: var(--cl-hundido); }
+/* el hueco de escribir: del ancho de la respuesta (lo pone juego.js), lo escrito dentro y centrado */
+.jg-hueco-tecla { font-size: 28px; flex-direction: row; justify-content: center; padding: 0 14px; max-width: 100%; box-sizing: border-box; }
+.jg-hueco-tecla .jg-tecleo { font-size: inherit; line-height: 1.15; white-space: pre; }
+/* 13-dic «Escribe la frase entera»: un hueco por palabra; el que se está escribiendo, con borde rosa */
+.jg-linea-f { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 6px; font-size: 26px; }
+.jg-hueco-f { font-size: 24px; padding: 0 10px; cursor: pointer; }
+.jg-hueco-f.activo { box-shadow: var(--cl-hundido), 0 0 0 3px #f06595; }
+/* «Elige la forma del verbo»: el hueco del verbo y, al comprobar, la forma buena en su sitio */
+.jg-hueco-v { display: inline-flex; min-width: 110px; min-height: 44px; vertical-align: middle; }
+.jg-forma { color: var(--cl-nueva); }
+.jg-conj { margin: 6px auto 0; border-collapse: collapse; font-size: 18px; }
+.jg-conj td { padding: 3px 14px; }
+.jg-conj td:first-child { color: #a07a8c; text-align: right; }
+.jg-conj tr.esta td { font-weight: 700; color: var(--cl-nueva); }
+/* «Habla sin mirar»: lo escondido se queda escondido aunque su clase diga display:flex */
+.tarjeta [hidden] { display: none !important; }
+#verFrase { margin-top: 10px; }
+.jg-hueco.lleno { background: var(--cl-fondo); box-shadow: var(--cl-sombra-p); cursor: pointer; }
+.jg-hueco.lleno:active { transform: translateY(2px); box-shadow: var(--cl-hundido); }
+.jg-hueco.lleno .jg-ficha-in { background: none; border: 0; padding: 0; box-shadow: none; }
+/* al comprobar: la línea en verde o en rojo, las fichas también */
+.jg-linea.bien .jg-hueco.lleno { background: var(--cl-verde-fondo); box-shadow: var(--cl-sombra-p), 0 0 0 3px var(--cl-verde-borde); }
+.jg-linea.mal .jg-hueco.lleno { background: var(--cl-rojo-fondo); box-shadow: var(--cl-sombra-p), 0 0 0 3px var(--cl-rojo-borde); }
+.jg-op { padding: 14px 18px; transition: transform .12s, box-shadow .12s; }
+.jg-op:active:not(:disabled) { transform: scale(.98); }
+
+/* estados: elegida (azul), bien (verde), mal (rojo): el anillo va por dentro de la sombra, sin borde */
+.jg-op.elegida, .jg-par.elegida {
+  background: var(--cl-azul-fondo); color: var(--jg-texto);
+  box-shadow: inset 4px 5px 10px rgba(80, 150, 200, .22), inset -3px -3px 6px #fff, 0 0 0 3px var(--cl-azul);
+}
+.jg-op.correcta, .jg-par.correcta {
+  background: var(--cl-verde-fondo); color: #0b7a5a; box-shadow: var(--cl-sombra-p), 0 0 0 3px var(--cl-verde-borde);
+}
+.jg-op.incorrecta, .jg-par.incorrecta {
+  background: var(--cl-rojo-fondo); color: #e03131; box-shadow: var(--cl-sombra-p), 0 0 0 3px var(--cl-rojo-borde);
+}
+
+/* la palabra nueva: tarjeta grande, el dibujo en una bola */
+.jg-tarjeta { padding: 22px 14px 20px; border-radius: 32px; }
+.jg-tarjeta .jg-trad { margin-top: 12px; }   /* aire para el corchete de la tónica */
+
+/* ---------- botones ---------- */
+.jg-altavoz { border-radius: 20px; background: linear-gradient(180deg, #7ee0bd, var(--cl-verde));
+  box-shadow: 0 8px 16px rgba(60, 190, 140, .3), inset 0 -5px 0 rgba(0, 0, 0, .1), inset 0 3px 5px rgba(255, 255, 255, .5); }
+.jg-lento { width: 56px; }
+button.primario, .pie > button.primario,
+.jg-comprobar .primario, .jg-veredicto .primario, .jg-bienvenida .primario, .jg-hoja .primario, .jg-capa-combo .primario {
+  border: 0; border-radius: 28px; color: #fff; font-weight: 900; letter-spacing: 1px;
+  background: linear-gradient(180deg, #f9a3c4, #e8508c);
+  box-shadow: 0 10px 20px rgba(232, 80, 140, .32), inset 0 -6px 0 rgba(0, 0, 0, .1), inset 0 4px 6px rgba(255, 255, 255, .45);
+}
+.jg-comprobar .primario, .jg-veredicto.bien .primario {
+  background: linear-gradient(180deg, #7ee0bd, var(--cl-verde));
+  box-shadow: 0 10px 20px rgba(60, 190, 140, .35), inset 0 -6px 0 rgba(0, 0, 0, .1), inset 0 4px 6px rgba(255, 255, 255, .5);
+}
+.jg-veredicto.mal .primario {
+  background: linear-gradient(180deg, #ffa8a8, #fa5252);
+  box-shadow: 0 10px 20px rgba(250, 82, 82, .3), inset 0 -6px 0 rgba(0, 0, 0, .1), inset 0 4px 6px rgba(255, 255, 255, .45);
+}
+button.primario:disabled { background: #f3d2e1; box-shadow: var(--cl-hundido); color: rgba(255, 255, 255, .9); }
+button.primario:active:not(:disabled) { transform: translateY(3px) scale(.99); }
+.pie { background: linear-gradient(180deg, rgba(255, 240, 248, 0), rgba(255, 236, 244, .92) 40%); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* ---------- la barra de arriba (11-dic, 4ª: «la x, la línea y la diana no están con el estilo del resto») ----------
+   ✕ en una bola de plastilina; en medio, el caminito. */
+.jg-barra { gap: 12px; margin: 0 0 8px; padding-top: 10px; }
+.jg-barra .salir { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  font-size: 17px; font-weight: 900; color: #b07a95; background: var(--cl-fondo); box-shadow: var(--cl-sombra-p); cursor: pointer; }
+.jg-barra .salir:hover { color: var(--rosa-fuerte); }
+.jg-barra .salir:active { transform: translateY(1px); box-shadow: var(--cl-hundido); }
+/* 22-dic: el caminito. Baldosas abajo, el gatito de pie encima y el regalo al final (juego.js → barra) */
+.jg-barra .salir { width: 52px; height: 52px; }
+.jg-barra .salir svg { width: 22px; height: 22px; }
+.jg-pasos { flex: 1; min-width: 0; margin-left: 12px; position: relative; height: 82px; }
+.jg-baldosas { position: absolute; inset: auto 0 0; display: flex; gap: clamp(2px, .5vw, 5px); }
+.jg-baldosas i { flex: 1; min-width: 0; height: 20px; border-radius: 9px; background: #f3dfec; box-shadow: inset 3px 4px 7px rgba(150, 90, 140, .25), inset -2px -3px 5px rgba(255, 255, 255, .9); }
+.jg-baldosas i.b { background: linear-gradient(180deg, #8ee6c4, #3fc497); box-shadow: 0 3px 6px rgba(60, 190, 140, .3); }
+.jg-baldosas i.m { background: linear-gradient(180deg, #ffb3b3, #ff8787); box-shadow: 0 3px 6px rgba(255, 120, 120, .3); }
+.jg-anda { position: absolute; bottom: 13px; left: var(--a); width: 64px; margin-left: -32px; z-index: 1; pointer-events: none; filter: drop-shadow(2px 4px 3px rgba(150, 80, 120, .25)); }
+.jg-anda svg { display: block; width: 100%; height: auto; }
+.jg-anda.salta { animation: jg-salta .55s ease-in-out; }
+@keyframes jg-salta { 0% { left: var(--de); transform: none; } 45% { transform: translateY(-14px) rotate(-6deg); } 100% { left: var(--a); transform: none; } }
+.jg-regalo { flex: none; width: 58px; line-height: 1; filter: drop-shadow(2px 4px 3px rgba(150, 80, 120, .25)); }
+/* el regalo se abre (juego.js → regaloHtml): 0,45 s tiembla · 0,95 salta la tapa · 1 sale la sorpresa y el confeti.
+   Lo de aquí es cómo QUEDA abierto; las animaciones solo dicen desde dónde viene */
+.jg-regalo svg { display: block; width: 100%; height: auto; overflow: visible; position: relative; z-index: 1; }
+.jg-regalo .sorpresa { position: absolute; left: 50%; top: 0; font-size: 40px; transform: translate(-50%, 0) scale(0); }
+.jg-regalo .papelito { position: absolute; left: 50%; top: 40%; width: 9px; height: 9px; margin: -4px; border-radius: 3px; opacity: 0; }
+.jg-regalo .papelito:nth-of-type(3n) { border-radius: 50%; }
+.jg-regalo.abre svg { animation: jg-tiembla .5s .45s ease-in-out backwards; }
+.jg-regalo.abre .tapa { transform: translate(13px, -5px) rotate(34deg); transform-origin: 56px 28px; animation: jg-tapa .5s .95s cubic-bezier(.3, 1.4, .6, 1) backwards; }
+.jg-regalo.abre .sorpresa { transform: translate(-50%, -20px) scale(1); animation: jg-sorpresa .7s 1s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.jg-regalo.abre .papelito { animation: jg-papelito .95s 1s ease-out; }
+@keyframes jg-tiembla { 20% { transform: rotate(-8deg) scale(1.06); } 40% { transform: rotate(8deg) scale(1.1); } 60% { transform: rotate(-8deg) scale(1.12); } 80% { transform: rotate(7deg) scale(1.1); } }
+@keyframes jg-tapa { from { transform: none; } 45% { transform: translate(8px, -22px) rotate(14deg); } }
+@keyframes jg-sorpresa { from { transform: translate(-50%, 12px) scale(0); } 55% { transform: translate(-50%, -34px) scale(1.25) rotate(10deg); } }
+@keyframes jg-papelito { 0% { opacity: 1; transform: none; } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--v)); } }
+/* al comprobar, el resto se apaga en gris; el caminito no, para ver el salto */
+.jg-pasos, .jg-regalo { z-index: 20; } .jg-regalo { position: relative; }
+/* la racha, en el lado donde no está el gatito */
+.jg-combo { position: absolute; top: 8px; left: 0; white-space: nowrap; font-size: 15px; font-weight: 800; color: #e8590c; padding: 2px 14px 2px 6px; border-radius: 99px;
+  background: var(--cl-fondo); box-shadow: var(--cl-sombra-p); }
+.jg-combo.der { left: auto; right: 0; }
+.jg-combo .corta { display: none; }
+.jg-combo.rojo { color: #e03131; }
+@media (max-width: 560px) {
+  .jg-barra { gap: 9px; } .jg-barra .salir { width: 44px; height: 44px; }
+  .jg-pasos { height: 70px; } .jg-baldosas i { height: 16px; border-radius: 7px; }
+  .jg-anda { width: 50px; margin-left: -25px; bottom: 10px; } .jg-regalo { width: 46px; } .jg-regalo .sorpresa { font-size: 32px; }
+  .jg-combo { font-size: 17px; padding: 0 9px 0 3px; } .jg-combo dib-g { margin: 0; font-size: 26px; } .jg-combo .larga { display: none; } .jg-combo .corta { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) { .jg-anda.salta, .jg-regalo.abre svg, .jg-regalo.abre .tapa, .jg-regalo.abre .sorpresa, .jg-regalo.abre .papelito { animation: none; } }
+.jg-combo small, .con-prueba .jg-combo .prueba { display: none; }   /* solo el chino: con el castellano pisaba al gatito */
+
+/* ---------- resultado (en medio) ---------- */
+.jg-veredicto { border-radius: 30px; }
+.jg-veredicto.bien { background: #effcf7; box-shadow: 0 24px 60px rgba(60, 190, 140, .3), inset -6px -8px 14px rgba(120, 220, 180, .25), inset 6px 6px 12px #fff; }
+.jg-veredicto.mal { background: #fff3f5; box-shadow: 0 24px 60px rgba(250, 82, 82, .25), inset -6px -8px 14px rgba(255, 170, 170, .25), inset 6px 6px 12px #fff; }
+
+/* ---------- pantalla final ---------- */
+.jg-xp { border: 0; padding: 16px 22px; }
+.jg-caja { border: 0; border-radius: 26px; box-shadow: var(--cl-sombra); }
+.jg-caja span { border-radius: 0; }
+.jg-caja b { background: var(--cl-fondo); }
+.jg-res-ok { box-shadow: 0 10px 22px rgba(60, 190, 140, .35), inset 0 -6px 0 rgba(0, 0, 0, .1), inset 0 4px 6px rgba(255, 255, 255, .5);
+  background: linear-gradient(180deg, #7ee0bd, var(--cl-verde)); }
+
+/* ---------- el gatito da la consigna (bocadillo) y, a la derecha, el dibujo de lo que se pregunta ---------- */
+.jg-con-fila { display: flex; align-items: flex-end; gap: 8px; margin: 2px 0 14px; }
+.jg-con-gato { flex: none; line-height: 0; }
+.jg-con-gato .gatito { font-size: 62px; }
+.jg-con-fila .jg-consigna, .jg-con-fila .consigna { margin: 0; padding: 10px 16px; font-size: 18px; border-radius: 22px 22px 22px 6px;
+  background: var(--cl-fondo); box-shadow: var(--cl-sombra); }
+.jg-bola { flex: none; margin-left: auto; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; font-size: 42px;
+  background: radial-gradient(circle at 35% 30%, #fff, #ffd1e3 70%);
+  box-shadow: 6px 8px 16px rgba(240, 120, 170, .3), inset -5px -6px 10px rgba(240, 130, 180, .3); }
+/* 11-dic (2ª): el dibujo de la pregunta, GRANDE, en una tarjeta en medio, justo encima de las respuestas */
+.jg-lamina { display: grid; place-items: center; margin: 6px auto 16px; width: min(100%, 300px); height: clamp(100px, 18vh, 160px);
+  border-radius: 34px; background: radial-gradient(circle at 35% 28%, #fff 0%, #ffe3ee 55%, #ffd1e3 100%);
+  box-shadow: 10px 14px 28px rgba(240, 120, 170, .28), inset -7px -9px 16px rgba(240, 130, 180, .3), inset 7px 7px 14px #fff;
+  animation: jg-lamina-entra .35s cubic-bezier(.3, 1.5, .6, 1); }
+.jg-lamina span { font-size: clamp(68px, 12vh, 104px); line-height: 1; filter: drop-shadow(3px 6px 4px rgba(150, 80, 120, .28)); }
+@keyframes jg-lamina-entra { from { transform: scale(.85); opacity: 0; } }
+/* encima de una LISTA de frases (4 respuestas largas) va más bajita, para que COMPROBAR quepa sin scroll */
+/* (y también cuando la hoja ya lleva la leyenda del morado: hay una pieza más) */
+.jg-lamina:has(+ .jg-ops:not(.rejilla)), .jg-leyenda ~ .jg-lamina { height: clamp(80px, 12vh, 120px); margin-bottom: 12px; }
+.jg-lamina:has(+ .jg-ops:not(.rejilla)) span, .jg-leyenda ~ .jg-lamina span { font-size: clamp(54px, 8vh, 80px); }
+/* (la altura va con la pantalla —vh—: en un portátil o un móvil bajito encoge y el teclado cabe sin scroll) */
+/* la bola grande de «Palabra nueva» */
+.jg-tarjeta .jg-bola { margin: 0 auto 10px; width: 104px; height: 104px; font-size: 58px; }
+
+/* ---------- respuestas con dibujo: baldosas de colores ---------- */
+.jg-ops.rejilla { gap: 12px; }
+.jg-op-emoji { flex-direction: column; gap: 4px; min-height: 120px; padding: 12px 6px; text-align: center; font-weight: 800; font-size: 18px; }
+.jg-op-emoji .jg-emoji { font-size: 64px; filter: drop-shadow(2px 4px 3px rgba(150, 80, 120, .25)); }
+.jg-ops.rejilla .jg-op-emoji:nth-child(4n+1):not(.elegida):not(.correcta):not(.incorrecta) { background: #ffe6ec; }
+.jg-ops.rejilla .jg-op-emoji:nth-child(4n+2):not(.elegida):not(.correcta):not(.incorrecta) { background: #fff3cf; }
+.jg-ops.rejilla .jg-op-emoji:nth-child(4n+3):not(.elegida):not(.correcta):not(.incorrecta) { background: #ffead6; }
+.jg-ops.rejilla .jg-op-emoji:nth-child(4n+4):not(.elegida):not(.correcta):not(.incorrecta) { background: #ece6ff; }
+/* ---------- 11-dic: las palabras NUEVAS, en morado (opción A) ---------- */
+:root { --cl-nueva: #7048e8; }
+.jg-tw.nueva { color: var(--cl-nueva); border-bottom-color: transparent; }
+.jg-tw.nueva .tonica::after { border-color: var(--cl-nueva); }
+/* toda palabra que abre su ficha (las que no van dentro de un botón) se ilumina al pasar por encima */
+.jg-tw, .jg-tw.quieta { cursor: pointer; border-radius: 8px; transition: background .15s; }
+button .jg-tw, button .jg-tw.quieta { cursor: inherit; }
+.jg-tw:hover, .jg-tw:active { background: rgba(112, 72, 232, .1); border-bottom-color: transparent; }
+button .jg-tw:hover, button .jg-tw:active { background: none; }
+/* la leyenda fija, debajo de la frase */
+.jg-leyenda { display: block; width: fit-content; margin: 4px auto 12px; text-align: center; padding: 6px 12px; border-radius: 14px; font-size: 13.5px; line-height: 1.35;
+  color: var(--suave); background: var(--cl-fondo); box-shadow: inset 2px 2px 5px rgba(170, 100, 150, .18); }
+.jg-leyenda small { display: block; }
+.jg-ley-punto { display: inline-block; width: .8em; height: .8em; border-radius: 50%; background: var(--cl-nueva); margin-right: 5px; vertical-align: -.05em; }
+
+/* ---------- 11-dic: la ficha de la palabra tocada, que la explique bien ---------- */
+.jg-hoja { border-radius: 30px; gap: 10px; }
+.jg-hoja-cab { gap: 12px; justify-content: flex-start; }
+.jg-hoja-dib { flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 24px; font-size: 46px;
+  background: radial-gradient(circle at 35% 30%, #fff, #ffd1e3 75%); box-shadow: 4px 6px 12px rgba(240, 120, 170, .3); }
+.jg-hoja-cab { flex-wrap: wrap; row-gap: 8px; }
+.jg-hoja-pal { flex: 1 1 auto; min-width: 0; }
+/* el tamaño lo pone .jg-hz (56px en juego.css): aquí más pequeño. Si no cabe, los botones bajan a
+   la línea de abajo; una expresión larga se corta entre palabras, nunca dentro de una */
+.jg-hoja-pal .jg-grande .jg-ficha-in.grande .jg-hz { font-size: clamp(28px, 9vw, 42px); line-height: 1.15; overflow-wrap: normal; word-break: keep-all; }
+.jg-hoja-pal .jg-trad { margin-top: 8px; font-size: 20px; }
+.jg-hoja-oir { margin-left: auto; display: flex; gap: 8px; }
+.jg-hoja-oir .jg-v-oir { width: 46px; height: 46px; border-radius: 16px; border: 0; font-size: 20px; background: var(--cl-fondo); box-shadow: var(--cl-sombra-p); }
+.jg-hoja-oir #jgHojaOir { background: linear-gradient(180deg, #7ee0bd, var(--cl-verde)); }
+.jg-hoja-gen { align-self: flex-start; font-size: 14px; font-weight: 700; border-radius: 12px; padding: 4px 12px; }
+.jg-hoja-gen small { display: inline; margin-left: 6px; font-weight: 400; }
+.jg-hoja-gen.m { background: #e7f5ff; color: #1c7ed6; }
+.jg-hoja-gen.f { background: #ffe3ec; color: #c2255c; }
+.jg-hoja-ej { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; width: 100%; border: 0;
+  padding: 10px 14px; border-radius: 18px; background: #fff; box-shadow: inset 2px 2px 6px rgba(170, 100, 150, .18); font: inherit; color: inherit; cursor: pointer; }
+.jg-hoja-ej-es { font-size: 19px; }
+.jg-hoja-ej-zh { font-size: 15px; color: var(--suave); }
+.jg-hoja .jg-gram-txt { font-size: 14px; background: #fff9db; box-shadow: none; padding: 8px 12px; border-radius: 16px; max-height: 30vh; overflow: auto; }
+
+/* «Elige la palabra»: el 🔊 pequeño en la esquina, sin pisar la palabra */
+.jg-op-palabra { padding: 22px 14px 16px; font-size: 24px; }
+.jg-op-oir { top: 5px; right: 8px; font-size: 14px; opacity: .55; }
+/* el dibujo encima del significado en «Une las parejas» */
+.jg-par-dib { display: block; font-size: 30px; line-height: 1.1; }
+.jg-parejas .jg-par:has(.jg-par-dib) { flex-direction: column; }
+
+/* ---------- 13-dic: al final de cada nivel, el acceso al siguiente («quiero un acceso para el siguiente nivel») ---------- */
+.siguiente-nivel {
+  display: flex; align-items: center; gap: 14px; width: 100%; margin: 28px 0 16px; padding: 18px 20px;
+  border: 0; border-radius: 26px; text-align: left; cursor: pointer; color: #fff;
+  background: linear-gradient(135deg, #b197fc 0%, #f783ac 100%);
+  box-shadow: 8px 12px 24px rgba(170, 100, 150, .3), inset -5px -7px 12px rgba(120, 60, 140, .25), inset 5px 5px 10px rgba(255, 255, 255, .45);
+  transition: transform .15s;
+}
+.siguiente-nivel:hover { transform: translateY(-2px); }
+.siguiente-nivel:active { transform: translateY(2px); }
+.siguiente-nivel .sn-icono { font-size: 2.2rem; }
+.siguiente-nivel .sn-texto { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.siguiente-nivel .sn-texto b { font-size: 1.25rem; }
+.siguiente-nivel .sn-texto small { opacity: .9; }
+.siguiente-nivel .sn-flecha { font-size: 1.8rem; font-weight: 700; }
+.siguiente-nivel.cerrado { background: linear-gradient(135deg, #d6cdf5 0%, #f3c6d8 100%); color: #6b5b7b; }.siguiente-nivel .prueba { color: inherit; opacity: .8; }
+
+/* ---------- 13-dic: «¿el o la?» — el artículo entra en el color de su género ---------- */
+.jg-hueco-art { min-width: 70px; }
+.jg-forma.g-m { color: var(--azul); }
+.jg-forma.g-f { color: var(--rosa-fuerte); }/* la traducción bajo el hueco (el/la, Conjuga, ¿Cuál va?), centrada como todo lo demás (11-dic) */
+.jg-enunciado.grande + .jg-trad { text-align: center; }
+
+/* ---------- 21-dic (punto 6): dibujos de VARIOS emojis («doce» 1️⃣2️⃣, «El gato duerme» 🐱💤) ----------
+   juego.js pone .n2 / .n3 / .n4 según cuántos lleva: la pieza se estira en píldora y el emoji encoge para caber. */
+.jg-lamina.n3, .jg-lamina.n4 { width: min(100%, 360px); }
+.jg-lamina.n2 span { font-size: clamp(56px, 10vh, 88px); }
+.jg-lamina.n3 span { font-size: clamp(44px, 8vh, 70px); }
+.jg-lamina.n4 span { font-size: clamp(36px, 6.5vh, 56px); }
+.jg-bola.n2, .jg-bola.n3, .jg-bola.n4 { width: auto; min-width: 76px; padding: 0 14px; border-radius: 38px; letter-spacing: 2px; }
+.jg-bola.n2 { font-size: 34px; } .jg-bola.n3 { font-size: 28px; } .jg-bola.n4 { font-size: 24px; }
+.jg-tarjeta .jg-bola.n2, .jg-tarjeta .jg-bola.n3, .jg-tarjeta .jg-bola.n4 { width: auto; min-width: 104px; padding: 0 20px; border-radius: 52px; }
+.jg-tarjeta .jg-bola.n2 { font-size: 48px; } .jg-tarjeta .jg-bola.n3 { font-size: 40px; } .jg-tarjeta .jg-bola.n4 { font-size: 32px; }
+.jg-op-emoji .jg-emoji.n2 { font-size: 48px; } .jg-op-emoji .jg-emoji.n3 { font-size: 36px; } .jg-op-emoji .jg-emoji.n4 { font-size: 30px; }
+.jg-par-dib.n2 { font-size: 24px; } .jg-par-dib.n3, .jg-par-dib.n4 { font-size: 19px; }
+.jg-parejas.ancho .jg-par-dib.n2, .jg-parejas.ancho .jg-par-dib.n3, .jg-parejas.ancho .jg-par-dib.n4 { font-size: 15px; }
+.jg-hoja-dib.n2, .jg-hoja-dib.n3, .jg-hoja-dib.n4 { width: auto; min-width: 76px; padding: 0 12px; }
+.jg-hoja-dib.n2 { font-size: 34px; } .jg-hoja-dib.n3 { font-size: 28px; } .jg-hoja-dib.n4 { font-size: 24px; }
+
+/* 22-dic: «al marcar la sílaba con el corchete se queda muy pegado al resto, quiero más aire ahí».
+   El corchete (.tonica::after, estilo.css) cuelga por debajo de la letra y NO ocupa sitio: el aire se lo tiene que
+   dejar lo que venga debajo — la traducción, el renglón siguiente o el borde de la tarjeta. */
+.jg-tarjeta .jg-trad { margin-top: 14px; }
+.jg-hoja-pal:has(.tonica) .jg-trad { margin-top: 20px; }
+.jg-frase, .jg-linea .jg-frase { row-gap: 16px; }
+.jg-frase:has(.tonica) { padding-bottom: 8px; }
+.jg-op .jg-hz:has(.tonica), .jg-tarjeta .jg-ficha-in.grande .jg-hz:has(.tonica), .jg-hoja-pal .jg-grande .jg-ficha-in.grande .jg-hz:has(.tonica) { line-height: 1.7; }
+.jg-op-palabra:has(.tonica) { padding-bottom: 20px; }
+.jg-ej .silabas { margin-top: 16px; }
+.jg-ej-frase .jg-trad { margin-top: 6px; }
+.jg-guia .jg-ojo:has(.tonica), .jg-guia p:has(.tonica) { line-height: 2; }
+.jg-son:has(.tonica) { padding-bottom: 12px; } .jg-son:has(.tonica) small { margin-top: 12px; }
+/* y el 🔊 de esas tarjetas, encima de la palabra: en la esquina, ya grande, pisaba «papá» y «jamón» */
+body .jg-son::after { position: static; order: -1; line-height: 1.1; }
+/* en las historias y conversaciones, al bajar sola la página la última frase quedaba detrás del botón de abajo */
+.jg-cv-b { scroll-margin-bottom: 130px; }
+
+/* 22-dic: 💾 guardar de un toque (copias.js → botonHtml) y su aviso */
+.cp-rapido .cp-pal small { margin-left: 4px; }
+.cp-listo { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 2px; width: max-content;
+  max-width: calc(100vw - 40px); box-sizing: border-box; padding: 14px 26px; border-radius: 26px; text-align: center; pointer-events: none; color: #0b7a55; font-size: 19px;
+  background: linear-gradient(180deg, #f3fffa, #d8f8ea); box-shadow: 0 12px 30px rgba(60, 120, 100, .35), inset 2px 3px 6px rgba(255, 255, 255, .9); }
+.cp-listo span { font-size: 15px; color: var(--texto); }
+.cp-listo.sale { animation: cp-listo 3.2s ease-out both; }
+@keyframes cp-listo { 0% { opacity: 0; transform: translate(-50%, 24px) scale(.9); } 8%, 88% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, 10px); } }
+@media (max-width: 700px) {   /* en la fila no cabe: a la esquina de arriba, solo el dibujo */
+  .cp-rapido .cp-pal { display: none; }
+  .cabecera { position: relative; }
+  .cabecera .cp-rapido.cp-rapido { position: absolute; top: 12px; right: 12px; min-width: 0; padding: 8px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .cp-listo.sale { animation: none; } }
+
+/* las palabras largas («computer») no tocan el borde de su tarjeta */
+.jg-son-palabras .jg-son { font-size: 19px; }
+
+/* 23-dic: «Une las parejas» con palabras inglesas largas (accommodation, environment): las dos columnas miden
+   siempre lo mismo y, en el móvil, la palabra se hace un poco más pequeña en vez de salirse */
+.jg-parejas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.jg-parejas .jg-par { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .jg-parejas:not(.ancho) .jg-hz { font-size: 21px; } }
+
+/* 23-dic: en «Escribir», el dibujo del tema no pega con su título */
+.unidad > h2 > .icono { margin-right: 14px; }
+
+/* 23-dic: en el móvil, el candado siempre encima de su nivel y el reloj sin pegar al borde de la cabecera */
+@media (max-width: 560px) {
+  .niveles button { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .cabecera:not(.md-logo):not(.md-panel) .cab-der { gap: 8px; }
+  .cabecera .chip-boton:not(.cp-rapido) { padding-left: 10px; padding-right: 10px; }
+}
